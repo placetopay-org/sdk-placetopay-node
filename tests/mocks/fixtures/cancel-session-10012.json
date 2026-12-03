@@ -1,0 +1,44 @@
+{
+  "status": {
+    "status": "OK",
+    "reason": "00",
+    "message": "La petición se ha procesado correctamente",
+    "date": "2025-07-11T14:05:44-05:00"
+  },
+  "session": {
+    "requestId": 10012,
+    "status": {
+      "status": "REJECTED",
+      "reason": "MC",
+      "message": "La petición ha sido cancelada por el comercio",
+      "date": "2025-07-11T14:05:44-05:00"
+    },
+    "request": {
+      "locale": "es_CO",
+      "payer": {
+        "document": "118877455",
+        "documentType": "CC",
+        "name": "John",
+        "surname": "Doe",
+        "email": "Johny@Doe.com",
+        "mobile": "+573111111111"
+      },
+      "payment": {
+        "reference": "Ord1001",
+        "description": "Pago de prueba",
+        "amount": {
+          "currency": "USD",
+          "total": 20000
+        },
+        "allowPartial": false,
+        "subscribe": false
+      },
+      "returnUrl": "https://mysite.com/response/32120",
+      "ipAddress": "127.0.0.1",
+      "userAgent": "Placetopay Sandbox",
+      "expiration": "2025-07-11T19:25:39.497Z"
+    },
+    "payment": null,
+    "subscription": null
+  }
+}

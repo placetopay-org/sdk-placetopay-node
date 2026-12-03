@@ -1,0 +1,11 @@
+{
+  "status": {
+    "status": "APPROVED",
+    "reason": "00",
+    "message": "Se ha aprobado su pago, puede imprimir el recibo o volver a la pagina del comercio",
+    "date": "2016-10-10T16:39:57-05:00"
+  },
+  "requestId": 83,
+  "reference": "TEST_20161010_213937",
+  "signature": "8fb4beea130ab3e75a1de956bd0213892e0f6839"
+}

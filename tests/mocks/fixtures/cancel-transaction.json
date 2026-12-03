@@ -1,0 +1,36 @@
+{
+  "status": {
+    "status": "REJECTED",
+    "reason": "?C",
+    "message": "Cancelada por el comercio",
+    "date": "2025-01-21T21:20:07-05:00"
+  },
+  "payment": {
+    "status": {
+      "status": "REJECTED",
+      "reason": "?C",
+      "message": "Cancelada por el comercio",
+      "date": "2025-01-21T21:20:07-05:00"
+    },
+    "internalReference": 84,
+    "paymentMethod": "visa",
+    "paymentMethodName": "Visa",
+    "issuerName": "JPMORGAN CHASE BANK, N.A.",
+    "amount": {
+      "from": {
+        "currency": "USD",
+        "total": 100
+      },
+      "to": {
+        "currency": "USD",
+        "total": 100
+      },
+      "factor": 1
+    },
+    "authorization": "000000",
+    "reference": "TEST_VISA",
+    "receipt": "426882",
+    "franchise": "CR_VS",
+    "refunded": false
+  }
+}

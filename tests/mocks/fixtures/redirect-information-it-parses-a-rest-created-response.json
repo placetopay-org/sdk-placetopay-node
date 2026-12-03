@@ -1,0 +1,50 @@
+{
+  "requestId": 368,
+  "status": {
+    "status": "PENDING",
+    "reason": "PC",
+    "message": "La petición se encuentra activa",
+    "date": "2017-05-17T14:44:05-05:00"
+  },
+  "request": {
+    "locale": "es_CO",
+    "payer": null,
+    "buyer": {
+      "document": "1040035000",
+      "documentType": "CC",
+      "name": "Jakob",
+      "surname": "Macejkovic",
+      "email": "dcallem88@msn.com",
+      "mobile": "3006108300"
+    },
+    "payment": {
+      "reference": "TEST_20170517_144129",
+      "description": "Quisquam architecto optio rem in non expedita.",
+      "amount": {
+        "taxes": [
+          {
+            "kind": "valueAddedTax",
+            "amount": 20,
+            "base": 140
+          }
+        ],
+        "currency": "USD",
+        "total": "199.8"
+      },
+      "allowPartial": false
+    },
+    "subscription": null,
+    "fields": null,
+    "returnUrl": "http://local.dev/redirect/client",
+    "paymentMethod": null,
+    "cancelUrl": null,
+    "ipAddress": "192.168.33.20",
+    "userAgent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.96 Safari/537.36",
+    "expiration": "2017-05-18T14:41:29+00:00",
+    "captureAddress": false,
+    "skipResult": false,
+    "noBuyerFill": false
+  },
+  "payment": null,
+  "subscription": null
+}
