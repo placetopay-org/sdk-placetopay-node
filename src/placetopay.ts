@@ -1,9 +1,8 @@
 import type { Carrier } from './carriers/carrier.js';
 import { RestCarrier } from './carriers/rest-carrier.js';
 import { AmountBase, type AmountBaseInit } from './entities/amount-base.js';
-import { parseEntity, type FromJSON } from './entities/entity.js';
+import { parseEntity } from './entities/entity.js';
 import { TransactionAction } from './enums/transaction-action.js';
-import { PlacetoPayError } from './errors/placetopay-error.js';
 import type { CancelSessionResponse } from './messages/checkout/cancel-session-response.js';
 import { CollectRequest, type CollectRequestInit } from './messages/checkout/collect-request.js';
 import type { InstrumentInformation } from './messages/checkout/instrument-information.js';
@@ -17,7 +16,8 @@ import type { TokenInformation } from './messages/checkout/token-information.js'
 import { TransactionRequest, type TransactionRequestInit } from './messages/checkout/transaction-request.js';
 import type { ReverseResponse, TransactionResponse } from './messages/checkout/transaction-response.js';
 import { Settings, type PlacetoPayOptions } from './settings.js';
-import { isPlainObject, type JsonObject } from './utils/object.js';
+import type { JsonObject } from './utils/object.js';
+import { resolve } from './utils/resolve.js';
 
 /**
  * Client of the Checkout API: payment sessions with redirection, collect and transaction actions.
@@ -113,20 +113,4 @@ export class PlacetoPay {
   readNotification(data: JsonObject): Notification {
     return Notification.fromJSON(data, this.#settings.tranKey);
   }
-}
-
-/**
- * The message itself, or parsed from an object with fromJSON() (which converts the types, as the PHP fromArray()).
- * Anything else is rejected.
- */
-function resolve<T>(value: unknown, message: FromJSON<T>, error: string): T {
-  if (value instanceof message) {
-    return value;
-  }
-
-  if (isPlainObject(value)) {
-    return message.fromJSON(value);
-  }
-
-  throw new PlacetoPayError(error);
 }

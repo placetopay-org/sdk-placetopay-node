@@ -1,4 +1,5 @@
 // Clients
+export { Gateway, type GatewayOptions, type TransactionActionOptions } from './gateway.js';
 export { PlacetoPay } from './placetopay.js';
 export { ALGORITHMS, Settings, type PlacetoPayOptions } from './settings.js';
 
@@ -10,6 +11,7 @@ export {
   type AuthenticationOptions,
 } from './carriers/authentication.js';
 export type { Carrier } from './carriers/carrier.js';
+export { GatewayCarrier } from './carriers/gateway-carrier.js';
 export { RestCarrier } from './carriers/rest-carrier.js';
 export { sendRequest } from './carriers/send-request.js';
 
@@ -90,7 +92,23 @@ export {
 } from './messages/checkout/transaction-response.js';
 
 // Messages: Gateway
+export { Dispersion, type DispersionInit } from './messages/gateway/dispersion.js';
 export { DispersionInformation, type DispersionInformationInit } from './messages/gateway/dispersion-information.js';
+export {
+  GatewayTransactionRequest,
+  type GatewayTransactionRequestInit,
+} from './messages/gateway/gateway-transaction-request.js';
+export {
+  InformationRequest,
+  hasCardOrToken,
+  type InformationRequestInit,
+} from './messages/gateway/information-request.js';
+export { InterestsResponse, type InterestsResponseInit } from './messages/gateway/interests-response.js';
+export { ACTION_CHECKIN, ProcessRequest, type ProcessRequestInit } from './messages/gateway/process-request.js';
+export { SearchResponse, type SearchResponseInit } from './messages/gateway/search-response.js';
+export { TokenizeRequest, type TokenizeRequestInit } from './messages/gateway/tokenize-request.js';
+export { TokenizeResponse, type TokenizeResponseInit } from './messages/gateway/tokenize-response.js';
+export { TransactionInformation, type TransactionInformationInit } from './messages/gateway/transaction-information.js';
 
 // Utils
 export {
@@ -105,4 +123,6 @@ export {
 } from './utils/cast.js';
 export { isoDate } from './utils/date.js';
 export { RedactingLogger, redact, type Logger } from './utils/logger.js';
+export { resolve } from './utils/resolve.js';
+export type { LooseString } from './utils/types.js';
 export { compact, isEmpty, isPlainObject, pick, type JsonObject } from './utils/object.js';

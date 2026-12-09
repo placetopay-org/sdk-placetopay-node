@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { RedirectRequest, Status, StatusType, type JsonObject } from '../../src/index.js';
+import { RedirectRequest, Status, StatusType, asArray, compact, type JsonObject } from '../../src/index.js';
 import { fixture } from './fixtures.js';
 
 class AuthenticationFailed extends Error {}
@@ -94,6 +94,22 @@ export class RestCarrierMock {
         return this.response(200, fixture('instrument-information'));
       case '/api/gateway/token':
         return this.response(200, fixture('token-information'));
+      case '/gateway/information':
+        return this.gatewayInformation();
+      case '/gateway/interests':
+        return this.gatewayInterests();
+      case '/gateway/process':
+        return this.gatewayProcess();
+      case '/gateway/query':
+        return this.gatewayQuery();
+      case '/gateway/search':
+        return this.gatewaySearch();
+      case '/gateway/transaction':
+        return this.gatewayTransaction();
+      case '/gateway/tokenize':
+        return this.gatewayTokenize();
+      case '/gateway/invalidate':
+        return this.gatewayInvalidate();
     }
 
     const cancel = /api\/session\/(\d+)\/cancel/.exec(path);
@@ -257,6 +273,287 @@ export class RestCarrierMock {
     return this.response(200, fixture('reverse'));
   }
 
+  private gatewayInformation(): Response {
+    const response = fixture('instrument-information');
+    const dispersions = asArray<JsonObject>(this.body.dispersions);
+
+    if (dispersions.length > 0) {
+      response.dispersions = dispersions.map((dispersion) => ({
+        agreementType: dispersion.payment.agreementType,
+        agreement: dispersion.payment.agreement ?? null,
+        reference: dispersion.payment.reference,
+        credits: [
+          { description: 'Cuotas sin interés', kind: 'MERCHANT_WITHOUT_INTEREST', installment: 3 },
+          { description: 'Cuotas', kind: 'ISSUER_UNKNOWN', installment: 5 },
+        ],
+      }));
+    }
+
+    return this.response(200, response);
+  }
+
+  private gatewayInterests(): Response {
+    const ok = Status.quick(
+      StatusType.OK,
+      '00',
+      'La petición se ha procesado correctamente',
+      '2021-09-22T16:08:19-05:00',
+    );
+    const dispersions = asArray<JsonObject>(this.body.dispersions);
+
+    if (dispersions.length > 0) {
+      const parentCredit = this.body.instrument?.credit as JsonObject | undefined;
+
+      return this.response(200, {
+        status: ok.toJSON(),
+        dispersions: dispersions.map((dispersion) => {
+          const credit = (dispersion.instrument?.credit as JsonObject | undefined) ?? parentCredit;
+          const child = {
+            agreementType: dispersion.payment.agreementType,
+            agreement: dispersion.payment.agreement ?? null,
+            reference: dispersion.payment.reference,
+            provider: 'PAYSTUDIO',
+          };
+
+          if (!credit) {
+            return {
+              status: Status.quick(StatusType.FAILED, 'BR', 'No se ha provisto un tipo de crédito válido').toJSON(),
+              ...child,
+            };
+          }
+
+          const total = dispersion.payment.amount.total as number;
+
+          return {
+            status: ok.toJSON(),
+            ...child,
+            values: {
+              original: total,
+              installment: Math.round((total / (credit.installment as number)) * 100) / 100,
+              interest: 0,
+              total,
+            },
+            conversion: null,
+            additional: { interestQueryCode: `IQC-${String(dispersion.payment.agreement ?? 'MAIN')}` },
+          };
+        }),
+      });
+    }
+
+    const total = (this.body.payment?.amount?.total as number | undefined) ?? 0;
+    const installments = (this.body.instrument?.credit?.installment as number | undefined) ?? 1;
+
+    return this.response(200, {
+      status: ok.toJSON(),
+      provider: 'PAYSTUDIO',
+      values: { original: total, installment: total / installments, interest: 0, total },
+      conversion: null,
+      additional: { interestQueryCode: 'IQC-123' },
+    });
+  }
+
+  private gatewayProcess(): Response {
+    const payment = (this.body.payment as JsonObject | undefined) ?? {};
+    const approved = Status.quick(StatusType.APPROVED, '00', 'Aprobada', '2021-09-20T21:56:29-05:00').toJSON();
+    const overrides: JsonObject = {
+      reference: payment.reference ?? '',
+      amount: payment.amount ?? { currency: 'USD', total: 3714 },
+    };
+
+    if (payment.reference === 'REJECTED') {
+      overrides.status = Status.quick(StatusType.REJECTED, '05', 'Rechazada', '2021-09-20T21:56:29-05:00').toJSON();
+      overrides.authorization = '';
+    }
+
+    if (this.body.action === 'checkin') {
+      overrides.type = 'CHECKIN';
+    }
+
+    const dispersions = asArray<JsonObject>(this.body.dispersions);
+    if (dispersions.length > 0) {
+      overrides.dispersion = dispersions.map((child, index) => {
+        const invalidCode = child.metadata?.interestQueryCode === 'INVALID';
+
+        return {
+          status: invalidCode
+            ? Status.quick(StatusType.REJECTED, 'XN', 'El código de consulta de intereses no es válido').toJSON()
+            : approved,
+          type: 'AUTH_ONLY',
+          agreement: child.payment.agreement ?? null,
+          agreementType: child.payment.agreementType,
+          reference: child.payment.reference,
+          authorization: invalidCode ? '' : `00000${String(index)}`,
+          receipt: String(456 + index),
+          amount: child.payment.amount,
+          refunded: false,
+          paymentMethod: 'CR_VS',
+          additional: compact({ installments: child.instrument?.credit?.installment }),
+        };
+      });
+    }
+
+    const dispersion = asArray<JsonObject>(payment.dispersion);
+    if (dispersion.length > 0) {
+      overrides.dispersion = dispersion.map((item, index) => ({
+        status: approved,
+        type: 'AUTH_ONLY',
+        agreement: item.agreement ?? null,
+        agreementType: item.agreementType ?? 'MERCHANT',
+        authorization: `00000${String(index)}`,
+        receipt: String(456 + index),
+        amount: item.amount,
+        refunded: false,
+        paymentMethod: 'CR_VS',
+      }));
+    }
+
+    return this.response(200, gatewayTransactionData(overrides));
+  }
+
+  private gatewayQuery(): Response {
+    const internalReference = this.body.internalReference as number | undefined;
+
+    if (internalReference === 404) {
+      return this.response(400, {
+        status: Status.quick(
+          StatusType.FAILED,
+          'X3',
+          'No existe la transacción que busca',
+          '2021-09-20T21:56:29-05:00',
+        ).toJSON(),
+      });
+    }
+
+    return this.response(200, gatewayTransactionData({ internalReference: String(internalReference) }));
+  }
+
+  private gatewaySearch(): Response {
+    const reference = (this.body.reference as string | undefined) ?? '';
+
+    if (reference === 'NOT_FOUND') {
+      return this.response(200, {
+        status: Status.quick(
+          StatusType.FAILED,
+          'X3',
+          'No se encontraron transacciones',
+          '2021-09-20T21:51:59-05:00',
+        ).toJSON(),
+        transactions: [],
+      });
+    }
+
+    return this.response(200, {
+      status: Status.quick(
+        StatusType.OK,
+        '00',
+        'La petición se ha procesado correctamente',
+        '2021-09-20T21:51:59-05:00',
+      ).toJSON(),
+      transactions: [
+        gatewayTransactionData({
+          internalReference: 453,
+          reference,
+          status: Status.quick(StatusType.REJECTED, '05', 'Rechazada', '2021-09-20T21:51:59-05:00').toJSON(),
+        }),
+        gatewayTransactionData({ internalReference: 454, reference }),
+      ],
+    });
+  }
+
+  private gatewayTransaction(): Response {
+    const internalReference = this.body.internalReference as number;
+
+    if (internalReference === 404) {
+      return this.response(400, {
+        status: Status.quick(
+          StatusType.FAILED,
+          'X3',
+          'No existe la transacción que busca',
+          '2021-09-20T21:56:29-05:00',
+        ).toJSON(),
+      });
+    }
+
+    const types: Record<string, string> = {
+      reverse: 'REFUND',
+      refund: 'REFUND',
+      checkout: 'CHECKOUT',
+      reauthorization: 'REAUTHORIZATION',
+      confirm: 'AUTH_CONFIRM',
+      cancel: 'AUTH_CANCEL',
+    };
+    const action = this.body.action as string;
+    const type = types[action] as string | undefined;
+
+    if (!type) {
+      throw new Error(`No gateway transaction action mocked ${action}`);
+    }
+
+    return this.response(
+      200,
+      gatewayTransactionData(
+        compact({ internalReference: internalReference + 1, type, amount: this.body.payment?.amount }),
+      ),
+    );
+  }
+
+  private gatewayTokenize(): Response {
+    const number = (this.body.instrument?.card?.number as string | undefined) ?? '';
+
+    if (this.body.subscription?.reference === 'REJECTED') {
+      return this.response(200, {
+        status: Status.quick(
+          StatusType.REJECTED,
+          'NV',
+          'La tarjeta no pudo ser validada',
+          '2021-09-22T16:08:19-05:00',
+        ).toJSON(),
+        provider: 'PAYSTUDIO',
+      });
+    }
+
+    return this.response(200, {
+      status: Status.quick(StatusType.OK, '00', 'Proceso satisfactorio', '2021-09-22T16:08:19-05:00').toJSON(),
+      provider: 'PAYSTUDIO',
+      instrument: {
+        token: {
+          token: 'e07ca9986cf0ecac8a557322ab4c4fe0e2c8d9cbab4f1ab4a0d4c5b5f4c1e6d7',
+          subtoken: '8613420011350081',
+          franchise: 'visa',
+          franchiseName: 'Visa',
+          issuerName: 'BANCO DE PRUEBAS',
+          lastDigits: number.slice(-4),
+          validUntil: '2029-12-31',
+          bin: number.slice(0, 6),
+        },
+      },
+    });
+  }
+
+  private gatewayInvalidate(): Response {
+    const token = (this.body.instrument?.token as JsonObject | undefined) ?? {};
+
+    if ((token.token ?? token.subtoken) === 'NOT_FOUND') {
+      return this.response(400, {
+        status: Status.quick(
+          StatusType.FAILED,
+          'XN',
+          'No se ha encontrado un token con la información provista',
+          '2021-09-22T16:08:19-05:00',
+        ).toJSON(),
+      });
+    }
+
+    return this.response(200, {
+      status: Status.quick(
+        StatusType.OK,
+        '00',
+        'La petición se ha procesado correctamente',
+        '2021-09-22T16:08:19-05:00',
+      ).toJSON(),
+    });
+  }
+
   private authenticate(path: string): void {
     const auth = this.body.auth as JsonObject | undefined;
 
@@ -289,4 +586,37 @@ export function digest(algorithm: string, auth: JsonObject, tranKey: string = Re
   return createHash(algorithm)
     .update(Buffer.from(auth.nonce as string, 'base64').toString() + (auth.seed as string) + tranKey)
     .digest('base64');
+}
+
+/**
+ * A transaction as the Gateway returns it, with the overrides given.
+ */
+export function gatewayTransactionData(overrides: JsonObject = {}): JsonObject {
+  return {
+    status: Status.quick(StatusType.APPROVED, '00', 'Aprobada', '2021-09-20T21:56:29-05:00').toJSON(),
+    date: '2021-09-20T21:56:29-05:00',
+    transactionDate: '2021-09-20T21:56:29-05:00',
+    internalReference: 455,
+    reference: '1945768',
+    paymentMethod: 'CR_VS',
+    franchise: 'visa',
+    franchiseName: 'Visa',
+    issuerName: 'Testing Bank',
+    amount: { currency: 'USD', total: 3714 },
+    conversion: { from: { currency: 'USD', total: 3714 }, to: { currency: 'USD', total: 3714 }, factor: 1 },
+    authorization: '000000',
+    receipt: 455,
+    type: 'AUTH_ONLY',
+    refunded: 'false',
+    lastDigits: '0008',
+    provider: 'CREDIBANCO',
+    discount: null,
+    processorFields: { id: 'f4ec45ea4c83039384b189df2c1a6891', b24: '000' },
+    additional: {
+      bin: '411076',
+      expiration: '1228',
+      credit: { code: '1', type: '03', groupCode: 'X', installments: 3 },
+    },
+    ...overrides,
+  };
 }

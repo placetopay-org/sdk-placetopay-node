@@ -1,5 +1,5 @@
 {
-  "name": "placetopay-sdk",
+  "name": "sdk-placetopay-node",
   "version": "0.1.0",
   "description": "PlacetoPay SDK for Node.js, Checkout (redirection) and Gateway (direct payments) APIs",
   "license": "MIT",
@@ -28,7 +28,7 @@
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/cjs-package.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p examples/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
