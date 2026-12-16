@@ -3,8 +3,7 @@
 Connect with the PlacetoPay Checkout service (payments with redirection) and the Gateway API (direct payments) from
 Node.js, with TypeScript types included.
 
-To see more comprehensive examples of how it works refer to the [examples](examples) and the
-[documentation](https://docs-gateway.placetopay.com/).
+To see more comprehensive examples of how it works refer to the [examples](examples).
 
 ## Installation
 
@@ -369,6 +368,10 @@ node --env-file=.env examples/gateway/process.ts
   [process.ts](examples/gateway/process.ts), [process-token.ts](examples/gateway/process-token.ts),
   [query.ts](examples/gateway/query.ts), [search.ts](examples/gateway/search.ts), [refund.ts](examples/gateway/refund.ts),
   [tokenize.ts](examples/gateway/tokenize.ts) and [invalidate-token.ts](examples/gateway/invalidate-token.ts).
+- Portal, [examples/portal](examples/portal): a local page to try every Checkout and Gateway operation from the
+  browser, with a menu for each one. Run
+  `node --env-file=.env examples/portal/server.ts` and open `http://127.0.0.1:8090` (add `--use-system-ca` when the url
+  is a local site whose certificate is on the system keychain, as Herd's `*.test`).
 
 ## Differences with the PHP SDK
 

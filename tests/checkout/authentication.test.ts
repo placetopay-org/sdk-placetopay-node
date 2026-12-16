@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { StatusType, type JsonObject } from '../../src/index.js';
 import { baseRequest, placetopay, settings } from '../helpers.js';
-import { RestCarrierMock, digest } from '../mocks/rest-carrier-mock.js';
+import { ServiceMock, digest } from '../mocks/service-mock.js';
 
 const TOKEN = 'faketoken12f233bd8f5d42138d681bf07ea8295429df07a4af287703e30c891';
 
-const sentAuth = (): JsonObject => RestCarrierMock.instance().body.auth as JsonObject;
+const sentAuth = (): JsonObject => ServiceMock.instance().body.auth as JsonObject;
 
 describe('Authentication with the service', () => {
   it('returns the status of a failed login', async () => {

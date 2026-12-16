@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Authentication, PlacetoPayError, type AuthenticationOptions } from '../../src/index.js';
-import { digest } from '../mocks/rest-carrier-mock.js';
+import { digest } from '../mocks/service-mock.js';
 
 const FIXED = { seed: '2016-10-26T21:37:00+00:00', nonce: 'ifYEPnAcJbpDVR1t' };
 

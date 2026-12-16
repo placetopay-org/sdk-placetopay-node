@@ -1,4 +1,4 @@
-import { Authentication, DEFAULT_ALGORITHM, type Algorithm } from './carriers/authentication.js';
+import { Authentication, DEFAULT_ALGORITHM, type Algorithm } from './authentication/authentication.js';
 import { PlacetoPayError } from './errors/placetopay-error.js';
 import { RedactingLogger, type Logger } from './utils/logger.js';
 import type { JsonObject } from './utils/object.js';

@@ -3,17 +3,14 @@ export { Gateway, type GatewayOptions, type TransactionActionOptions } from './g
 export { PlacetoPay } from './placetopay.js';
 export { ALGORITHMS, Settings, type PlacetoPayOptions } from './settings.js';
 
-// Carriers
+// Authentication and requests
 export {
   Authentication,
   DEFAULT_ALGORITHM,
   type Algorithm,
   type AuthenticationOptions,
-} from './carriers/authentication.js';
-export type { Carrier } from './carriers/carrier.js';
-export { GatewayCarrier } from './carriers/gateway-carrier.js';
-export { RestCarrier } from './carriers/rest-carrier.js';
-export { sendRequest } from './carriers/send-request.js';
+} from './authentication/authentication.js';
+export { sendRequest } from './utils/send-request.js';
 
 // Entities
 export { Account, type AccountInit } from './entities/account.js';

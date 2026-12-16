@@ -1,24 +1,25 @@
-import { GatewayCarrier } from './carriers/gateway-carrier.js';
 import { AmountBase, type AmountBaseInit } from './entities/amount-base.js';
 import { parseEntity } from './entities/entity.js';
 import { GatewayAction } from './enums/gateway-action.js';
 import { PlacetoPayError } from './errors/placetopay-error.js';
-import type { InstrumentInformation } from './messages/checkout/instrument-information.js';
+import { InstrumentInformation } from './messages/checkout/instrument-information.js';
 import { InstrumentRequest, type InstrumentRequestInit } from './messages/checkout/instrument-request.js';
-import type { StatusResponse } from './messages/checkout/status-response.js';
+import { StatusResponse } from './messages/checkout/status-response.js';
 import {
   GatewayTransactionRequest,
   type GatewayTransactionRequestInit,
 } from './messages/gateway/gateway-transaction-request.js';
 import { InformationRequest, type InformationRequestInit } from './messages/gateway/information-request.js';
-import type { InterestsResponse } from './messages/gateway/interests-response.js';
+import { InterestsResponse } from './messages/gateway/interests-response.js';
 import { ProcessRequest, type ProcessRequestInit } from './messages/gateway/process-request.js';
-import type { SearchResponse } from './messages/gateway/search-response.js';
+import { SearchResponse } from './messages/gateway/search-response.js';
 import { TokenizeRequest, type TokenizeRequestInit } from './messages/gateway/tokenize-request.js';
-import type { TokenizeResponse } from './messages/gateway/tokenize-response.js';
-import type { TransactionInformation } from './messages/gateway/transaction-information.js';
+import { TokenizeResponse } from './messages/gateway/tokenize-response.js';
+import { TransactionInformation } from './messages/gateway/transaction-information.js';
 import { Settings, type PlacetoPayOptions } from './settings.js';
+import type { JsonObject } from './utils/object.js';
 import { resolve } from './utils/resolve.js';
+import { sendRequest } from './utils/send-request.js';
 
 /**
  * The same options of PlacetoPay, with the baseUrl of the Gateway and the credentials of a site enabled for it.
@@ -41,13 +42,13 @@ export interface TransactionActionOptions {
  * PlacetoPayServiceError when the service can not be reached.
  */
 export class Gateway {
-  readonly #carrier: GatewayCarrier;
+  readonly #settings: Settings;
 
   /**
    * @throws PlacetoPayError with invalid options
    */
   constructor(options: GatewayOptions) {
-    this.#carrier = new GatewayCarrier(new Settings(options));
+    this.#settings = new Settings(options);
   }
 
   /**
@@ -55,7 +56,9 @@ export class Gateway {
    * dispersions given.
    */
   async information(request: InformationRequest | InformationRequestInit): Promise<InstrumentInformation> {
-    return this.#carrier.information(resolve(request, InformationRequest, 'Wrong information request'));
+    const information = resolve(request, InformationRequest, 'Wrong information request');
+
+    return InstrumentInformation.fromJSON(await this.#send('gateway/information', information.toJSON()));
   }
 
   /**
@@ -68,45 +71,55 @@ export class Gateway {
       throw new PlacetoPayError('The payment is required to calculate the interests');
     }
 
-    return this.#carrier.interests(information);
+    return InterestsResponse.fromJSON(await this.#send('gateway/interests', information.toJSON()));
   }
 
   /**
    * Charges the card or token, with action checkin the funds are only held.
    */
   async process(request: ProcessRequest | ProcessRequestInit): Promise<TransactionInformation> {
-    return this.#carrier.process(resolve(request, ProcessRequest, 'Wrong process request'));
+    const processRequest = resolve(request, ProcessRequest, 'Wrong process request');
+
+    return TransactionInformation.fromJSON(await this.#send('gateway/process', processRequest.toJSON()));
   }
 
   /**
    * Stores the card and returns a token to charge it later with process(), without charging it now.
    */
   async tokenize(request: TokenizeRequest | TokenizeRequestInit): Promise<TokenizeResponse> {
-    return this.#carrier.tokenize(resolve(request, TokenizeRequest, 'Wrong tokenize request'));
+    const tokenizeRequest = resolve(request, TokenizeRequest, 'Wrong tokenize request');
+
+    return TokenizeResponse.fromJSON(await this.#send('gateway/tokenize', tokenizeRequest.toJSON()));
   }
 
   /**
    * Deletes the token (or subtoken) so it can no longer be used, the status is FAILED when it does not exist.
    */
   async invalidateToken(request: InstrumentRequest | InstrumentRequestInit): Promise<StatusResponse> {
-    return this.#carrier.invalidateToken(resolve(request, InstrumentRequest, 'Wrong instrument request'));
+    const instrumentRequest = resolve(request, InstrumentRequest, 'Wrong instrument request');
+
+    return StatusResponse.fromJSON(await this.#send('gateway/invalidate', instrumentRequest.toJSON()));
   }
 
   async query(internalReference: number): Promise<TransactionInformation> {
-    return this.#carrier.query(internalReference);
+    return TransactionInformation.fromJSON(await this.#send('gateway/query', { internalReference }));
   }
 
   /**
    * Finds the transactions by the merchant reference and amount, useful when the internalReference was lost.
    */
   async search(reference: string, amount: AmountBase | AmountBaseInit): Promise<SearchResponse> {
-    return this.#carrier.search(reference, parseEntity(amount, AmountBase) ?? new AmountBase());
+    const value = parseEntity(amount, AmountBase) ?? new AmountBase();
+
+    return SearchResponse.fromJSON(await this.#send('gateway/search', { reference, amount: value.toJSON() }));
   }
 
   async transaction(
     request: GatewayTransactionRequest | GatewayTransactionRequestInit,
   ): Promise<TransactionInformation> {
-    return this.#carrier.transaction(resolve(request, GatewayTransactionRequest, 'Wrong transaction request'));
+    const transactionRequest = resolve(request, GatewayTransactionRequest, 'Wrong transaction request');
+
+    return TransactionInformation.fromJSON(await this.#send('gateway/transaction', transactionRequest.toJSON()));
   }
 
   /**
@@ -162,5 +175,12 @@ export class Gateway {
       amount: options.amount,
       authorization: options.authorization,
     });
+  }
+
+  /**
+   * Gateway request, always digested with sha256 (the default).
+   */
+  #send(endpoint: string, body: JsonObject): Promise<JsonObject> {
+    return sendRequest(this.#settings, this.#settings.url(endpoint), body);
   }
 }

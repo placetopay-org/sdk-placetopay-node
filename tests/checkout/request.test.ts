@@ -7,13 +7,13 @@ import {
   StatusType,
 } from '../../src/index.js';
 import { baseRequest, placetopay, sent } from '../helpers.js';
-import { RestCarrierMock } from '../mocks/rest-carrier-mock.js';
+import { ServiceMock } from '../mocks/service-mock.js';
 
 describe('PlacetoPay.request()', () => {
   it('sends the headers given', async () => {
     await placetopay({ headers: { 'X-TEST-HEADER': 'SOME_VALUE' } }).request(baseRequest());
 
-    expect(RestCarrierMock.instance().headers['x-test-header']).toBe('SOME_VALUE');
+    expect(ServiceMock.instance().headers['x-test-header']).toBe('SOME_VALUE');
   });
 
   it('rejects anything but a request or its object', async () => {

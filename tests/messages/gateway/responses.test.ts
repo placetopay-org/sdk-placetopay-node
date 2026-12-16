@@ -8,7 +8,7 @@ import {
   TransactionInformation,
   type JsonObject,
 } from '../../../src/index.js';
-import { gatewayTransactionData } from '../../mocks/rest-carrier-mock.js';
+import { gatewayTransactionData } from '../../mocks/service-mock.js';
 
 describe('TransactionInformation', () => {
   it('reads the transaction', () => {

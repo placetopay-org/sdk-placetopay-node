@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PlacetoPayServiceError, Settings, sendRequest, type JsonObject, type Logger } from '../../src/index.js';
-import { digest } from '../mocks/rest-carrier-mock.js';
+import { digest } from '../mocks/service-mock.js';
 
 const ENDPOINT = 'https://checkout-test.placetopay.com/api/session';
 

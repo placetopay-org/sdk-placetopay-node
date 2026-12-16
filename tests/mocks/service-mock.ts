@@ -8,17 +8,17 @@ class AuthenticationFailed extends Error {}
  * fetch implementation that answers as the PlacetoPay services, with the same responses of the PHP SDK mock.
  * It keeps the body and headers of the last request to check what the SDK sent.
  */
-export class RestCarrierMock {
+export class ServiceMock {
   static readonly TRAN_KEY = 'kXf6FDYdQTH4dhwWs3Ue';
 
-  static #instance: RestCarrierMock | undefined;
+  static #instance: ServiceMock | undefined;
 
   #body: JsonObject = {};
   #headers: Record<string, string> = {};
   #url = new URL('https://checkout-test.placetopay.com');
 
-  static instance(): RestCarrierMock {
-    return (RestCarrierMock.#instance ??= new RestCarrierMock());
+  static instance(): ServiceMock {
+    return (ServiceMock.#instance ??= new ServiceMock());
   }
 
   /**
@@ -26,7 +26,7 @@ export class RestCarrierMock {
    */
   static fetch(): typeof globalThis.fetch {
     return (input, init) =>
-      RestCarrierMock.instance().handle(input instanceof Request ? input.url : input.toString(), init ?? {});
+      ServiceMock.instance().handle(input instanceof Request ? input.url : input.toString(), init ?? {});
   }
 
   /**
@@ -582,7 +582,7 @@ export class RestCarrierMock {
 /**
  * The tranKey the service expects for the authentication received.
  */
-export function digest(algorithm: string, auth: JsonObject, tranKey: string = RestCarrierMock.TRAN_KEY): string {
+export function digest(algorithm: string, auth: JsonObject, tranKey: string = ServiceMock.TRAN_KEY): string {
   return createHash(algorithm)
     .update(Buffer.from(auth.nonce as string, 'base64').toString() + (auth.seed as string) + tranKey)
     .digest('base64');

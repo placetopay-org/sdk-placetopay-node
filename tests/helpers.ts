@@ -1,5 +1,5 @@
 import { PlacetoPay, Settings, type JsonObject, type PlacetoPayOptions } from '../src/index.js';
-import { RestCarrierMock } from './mocks/rest-carrier-mock.js';
+import { ServiceMock } from './mocks/service-mock.js';
 
 type Overrides = Partial<Record<keyof PlacetoPayOptions, unknown>>;
 
@@ -8,9 +8,9 @@ type Overrides = Partial<Record<keyof PlacetoPayOptions, unknown>>;
  */
 export function options(overrides: Overrides = {}): PlacetoPayOptions {
   return {
-    fetch: RestCarrierMock.fetch(),
+    fetch: ServiceMock.fetch(),
     login: 'not_the_real_login_obviously',
-    tranKey: RestCarrierMock.TRAN_KEY,
+    tranKey: ServiceMock.TRAN_KEY,
     baseUrl: 'https://checkout-test.placetopay.com',
     ...overrides,
   } as PlacetoPayOptions;
@@ -63,7 +63,7 @@ export function merge(base: JsonObject, overrides: JsonObject): JsonObject {
  * Body received by the mocked service on the last request, without the authentication.
  */
 export function sent(): JsonObject {
-  const { auth: _auth, ...body } = RestCarrierMock.instance().body;
+  const { auth: _auth, ...body } = ServiceMock.instance().body;
 
   return body;
 }

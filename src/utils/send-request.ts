@@ -1,7 +1,7 @@
 import { PlacetoPayServiceError } from '../errors/placetopay-service-error.js';
 import type { Settings } from '../settings.js';
-import type { JsonObject } from '../utils/object.js';
-import { DEFAULT_ALGORITHM, type Algorithm } from './authentication.js';
+import type { JsonObject } from './object.js';
+import { DEFAULT_ALGORITHM, type Algorithm } from '../authentication/authentication.js';
 
 /**
  * Sends an authenticated JSON request to the service and returns its response. The responses with an error
