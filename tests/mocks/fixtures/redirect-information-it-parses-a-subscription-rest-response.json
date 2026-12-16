@@ -1,0 +1,95 @@
+{
+  "requestId": 372,
+  "status": {
+    "status": "APPROVED",
+    "reason": "00",
+    "message": "La petición ha sido aprobada exitosamente",
+    "date": "2017-05-17T16:00:47-05:00"
+  },
+  "request": {
+    "locale": "es_CO",
+    "payer": {
+      "document": "1040035000",
+      "documentType": "CC",
+      "name": "Ulises",
+      "surname": "Bosco",
+      "email": "dcallem88@msn.com",
+      "mobile": "3006108300"
+    },
+    "buyer": {
+      "document": "1040035000",
+      "documentType": "CC",
+      "name": "Ulises",
+      "surname": "Bosco",
+      "email": "dcallem88@msn.com",
+      "mobile": "3006108300"
+    },
+    "payment": null,
+    "subscription": {
+      "reference": "TEST_20170517_205952",
+      "description": "Architecto illum et aut nihil."
+    },
+    "fields": null,
+    "returnUrl": "http://redirect.p2p.dev/client",
+    "paymentMethod": null,
+    "cancelUrl": null,
+    "ipAddress": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.98 Safari/537.36",
+    "expiration": "2017-05-18T20:59:52+00:00",
+    "captureAddress": false,
+    "skipResult": false,
+    "noBuyerFill": false
+  },
+  "payment": null,
+  "subscription": {
+    "type": "token",
+    "status": {
+      "status": "OK",
+      "reason": "00",
+      "message": "Token generated successfully",
+      "date": "2017-05-17T16:00:42-05:00"
+    },
+    "instrument": [
+      {
+        "keyword": "token",
+        "value": "4b85ecd661bd6b2e1e69dbd42473c52ed9209c17f5157ede301fde94f66c5a2a",
+        "displayOn": "none"
+      },
+      {
+        "keyword": "subtoken",
+        "value": "0751944147051111",
+        "displayOn": "none"
+      },
+      {
+        "keyword": "franchise",
+        "value": "CR_VS",
+        "displayOn": "none"
+      },
+      {
+        "keyword": "franchiseName",
+        "value": "VISA",
+        "displayOn": "none"
+      },
+      {
+        "keyword": "issuerName",
+        "value": null,
+        "displayOn": "none"
+      },
+      {
+        "keyword": "lastDigits",
+        "value": "1111",
+        "displayOn": "none"
+      },
+      {
+        "keyword": "validUntil",
+        "value": "2020-12-15",
+        "displayOn": "none"
+      },
+      {
+        "keyword": "installments",
+        "value": "1",
+        "displayOn": "none"
+      }
+    ]
+  }
+}

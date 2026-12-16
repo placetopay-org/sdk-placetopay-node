@@ -1,0 +1,36 @@
+{
+  "requestId": 1796243725,
+  "status": {
+    "status": "PENDING",
+    "reason": "PT",
+    "message": "La petición se encuentra pendiente",
+    "date": "2021-09-14T21:40:39-05:00"
+  },
+  "request": {
+    "locale": "es_CO",
+    "payer": {
+      "document": "1040035000",
+      "documentType": "CC",
+      "name": "Nakia",
+      "surname": "Walker",
+      "email": "dnetix@yopmail.com",
+      "mobile": 3006108300
+    },
+    "payment": {
+      "reference": "800166551",
+      "description": "Pago en micrositio",
+      "amount": {
+        "currency": "COP",
+        "total": 3809000
+      },
+      "allowPartial": false,
+      "subscribe": false
+    },
+    "returnUrl": "https://checkout-test.placetopay.com/home",
+    "ipAddress": "181.58.38.54",
+    "userAgent": "PostmanRuntime/7.28.4",
+    "expiration": "2021-09-14T22:10:38-05:00"
+  },
+  "payment": null,
+  "subscription": null
+}

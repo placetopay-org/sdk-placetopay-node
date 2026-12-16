@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PlacetoPay — Node SDK portal</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2937;
+        background: #faf7f3;
+        margin: 0;
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        min-height: 100vh;
+      }
+      aside {
+        background: #fff;
+        border-right: 1px solid #e5e7eb;
+        padding: 1.5rem 1rem;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+      }
+      .brand {
+        font-weight: 700;
+        margin-bottom: 1rem;
+      }
+      .brand small {
+        display: block;
+        font-weight: 400;
+        color: #6b7280;
+      }
+      .group {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #6b7280;
+        margin: 1.25rem 0 0.35rem;
+        padding: 0 0.5rem;
+      }
+      .subgroup {
+        font-size: 11px;
+        color: #9ca3af;
+        margin: 0.6rem 0 0.15rem;
+        padding: 0 0.6rem;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      nav a {
+        display: block;
+        padding: 0.4rem 0.6rem;
+        border-radius: 6px;
+        color: #4b5563;
+        text-decoration: none;
+        font-size: 13px;
+      }
+      nav a:hover {
+        background: #fef2ec;
+        color: #c94518;
+      }
+      nav a.active {
+        background: #f36c21;
+        color: #fff;
+        font-weight: 600;
+      }
+      main {
+        padding: 2rem 2.5rem;
+        max-width: 860px;
+      }
+      h1 {
+        margin: 0 0 0.25rem;
+      }
+      .sub {
+        color: #6b7280;
+        margin-bottom: 1.5rem;
+      }
+      section {
+        display: none;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 1.25rem 1.5rem;
+      }
+      section.active {
+        display: block;
+      }
+      h2 {
+        margin: 0 0 0.25rem;
+        font-size: 1.1rem;
+      }
+      .hint {
+        color: #6b7280;
+        font-size: 12px;
+        margin: 0 0 1rem;
+      }
+      form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+        align-items: end;
+      }
+      .full {
+        grid-column: 1 / -1;
+      }
+      .muted {
+        color: #9ca3af;
+      }
+      label {
+        display: grid;
+        gap: 0.2rem;
+        font-size: 12px;
+        color: #4b5563;
+      }
+      input,
+      select,
+      textarea {
+        padding: 0.45rem 0.6rem;
+        font: inherit;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+      }
+      textarea {
+        min-height: 14rem;
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 12px;
+      }
+      button {
+        cursor: pointer;
+        background: #f36c21;
+        color: #fff;
+        border: 0;
+        padding: 0.55rem 1.1rem;
+        border-radius: 6px;
+        font: inherit;
+        font-weight: 600;
+        justify-self: start;
+      }
+      button.danger {
+        background: #dc2626;
+      }
+      pre {
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 0.9rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 12px;
+        max-height: 420px;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      pre:empty {
+        display: none;
+      }
+      pre.token {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+        font-size: 13px;
+      }
+      a.cta {
+        display: inline-block;
+        margin-top: 0.5rem;
+        color: #c94518;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">PlacetoPay <small>Node SDK portal</small></div>
+      <nav>
+        <div class="group">PlacetoPay (Checkout)</div>
+        <div class="subgroup">Sessions</div>
+        <a href="#p2p-create">Create session</a>
+        <a href="#p2p-create-dispersion">Create session with dispersion</a>
+        <a href="#p2p-create-preauthorization">Create preauthorization (checkin)</a>
+        <a href="#p2p-create-preauthorization-token">Create preauthorization (checkin) with token</a>
+        <a href="#p2p-create-subscription">Create subscription session</a>
+        <a href="#p2p-query">Query session</a>
+        <a href="#p2p-cancel">Cancel session</a>
+        <div class="subgroup">Transactions</div>
+        <a href="#p2p-checkout">Checkout (capture)</a>
+        <a href="#p2p-reauthorize">Reauthorize</a>
+        <a href="#p2p-confirm">Confirm</a>
+        <a href="#p2p-cancel-transaction">Cancel transaction</a>
+        <a href="#p2p-reverse">Reverse</a>
+        <div class="subgroup">Tokens</div>
+        <a href="#p2p-collect">Collect</a>
+        <a href="#p2p-token-information">Token information</a>
+        <a href="#p2p-instrument-information">Instrument information</a>
+        <a href="#p2p-invalidate">Invalidate token</a>
+
+        <div class="group">Gateway</div>
+        <div class="subgroup">Payments</div>
+        <a href="#gw-information">Information</a>
+        <a href="#gw-interests">Interests</a>
+        <a href="#gw-process">Process with card</a>
+        <a href="#gw-process-dispersion">Process with dispersion</a>
+        <a href="#gw-preauthorize">Preauthorization (checkin)</a>
+        <a href="#gw-preauthorize-token">Preauthorization (checkin) with token</a>
+        <a href="#gw-query">Query</a>
+        <a href="#gw-search">Search</a>
+        <div class="subgroup">Transactions</div>
+        <a href="#gw-checkout">Checkout (capture)</a>
+        <a href="#gw-reauthorize">Reauthorize</a>
+        <a href="#gw-confirm">Confirm</a>
+        <a href="#gw-cancel">Cancel</a>
+        <a href="#gw-refund">Refund</a>
+        <a href="#gw-reverse">Reverse</a>
+        <div class="subgroup">Tokens</div>
+        <a href="#gw-tokenize">Tokenize</a>
+        <a href="#gw-process-token">Process with token</a>
+        <a href="#gw-invalidate">Invalidate token</a>
+
+        <div class="group">Other</div>
+        <a href="#json">Free JSON request</a>
+      </nav>
+    </aside>
+
+    <main>
+      <h1>SDK portal</h1>
+      <p class="sub">Every operation of the SDK, using the credentials of the <code>.env</code> file.</p>
+
+      <!-- PlacetoPay (Checkout) -->
+
+      <section id="p2p-create">
+        <h2>Create session</h2>
+        <p class="hint">PlacetoPay · request()</p>
+        <form data-path="/api/placetopay/create">
+          <label>Amount<input name="amount" type="number" step="0.01" value="50000" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP" required
+          /></label>
+          <label class="full">Description<input name="description" value="Demo session" /></label>
+          <label class="full check"
+            ><input name="requiresConfirmation" type="checkbox" /> Requires confirmation (the transaction stays on
+            PENDING_CONFIRMATION until Confirm or Cancel transaction)</label
+          >
+          <button>Create</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-create-dispersion">
+        <h2>Create session with dispersion</h2>
+        <p class="hint">PlacetoPay · request() with payment.dispersion, the total is the sum of both amounts</p>
+        <form data-path="/api/placetopay/create-dispersion">
+          <label
+            >Principal merchant amount<input name="principalAmount" type="number" step="0.01" value="30000"
+          /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP"
+          /></label>
+          <label>Agreement<input name="agreement" type="number" required /></label>
+          <label>Agreement type<input name="agreementType" value="MERCHANT" /></label>
+          <label>Agreement amount<input name="agreementAmount" type="number" step="0.01" value="20000" /></label>
+          <label>Description<input name="description" value="Demo dispersion" /></label>
+          <label class="full check"
+            ><input name="requiresConfirmation" type="checkbox" /> Requires confirmation (the transaction stays on
+            PENDING_CONFIRMATION until Confirm or Cancel transaction)</label
+          >
+          <button>Create</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-create-preauthorization">
+        <h2>Create preauthorization (checkin)</h2>
+        <p class="hint">
+          PlacetoPay · request() with type checkin, once approved adjust it with Reauthorize and capture it with
+          Checkout
+        </p>
+        <form data-path="/api/placetopay/create-preauthorization">
+          <label>Amount<input name="amount" type="number" step="0.01" value="50000" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP" required
+          /></label>
+          <label class="full">Description<input name="description" value="Demo preauthorization" /></label>
+          <button>Create</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-create-preauthorization-token">
+        <h2>Create preauthorization (checkin) with token</h2>
+        <p class="hint">
+          PlacetoPay · collect() with type checkin, holds the funds with a token of a subscription session, without
+          redirecting the user. Adjust it with Reauthorize and capture it with Checkout
+        </p>
+        <form data-path="/api/placetopay/create-preauthorization-token">
+          <label class="full">Token<input name="token" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" min="0" value="5000" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP" required
+          /></label>
+          <label class="full">Description<input name="description" value="Demo preauthorization with token" /></label>
+          <label>Document<input name="document" value="1040035000" /></label>
+          <label>Document type<input name="documentType" value="CC" /></label>
+          <label>Name<input name="name" value="Test" /></label>
+          <label>Surname<input name="surname" value="Buyer" /></label>
+          <label class="full">Email<input name="email" type="email" value="test@example.com" /></label>
+          <button>Create</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-create-subscription">
+        <h2>Create subscription session</h2>
+        <p class="hint">PlacetoPay · request() with subscription</p>
+        <form data-path="/api/placetopay/create-subscription">
+          <label>Reference (optional)<input name="reference" /></label>
+          <label>Description<input name="description" value="Demo subscription" /></label>
+          <button>Create</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-query">
+        <h2>Query session</h2>
+        <p class="hint">PlacetoPay · query()</p>
+        <form data-path="/api/placetopay/query">
+          <label>Request ID<input name="requestId" type="number" required /></label>
+          <button>Query</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-cancel">
+        <h2>Cancel session</h2>
+        <p class="hint">PlacetoPay · cancelSession()</p>
+        <form data-path="/api/placetopay/cancel">
+          <label>Request ID<input name="requestId" type="number" required /></label>
+          <button class="danger">Cancel</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-collect">
+        <h2>Collect</h2>
+        <p class="hint">PlacetoPay · collect(), charges a token of a subscription session</p>
+        <form data-path="/api/placetopay/collect">
+          <label class="full">Token<input name="token" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" value="10000" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP"
+          /></label>
+          <label>Document<input name="document" value="1040035000" /></label>
+          <label>Document type<input name="documentType" value="CC" /></label>
+          <label>Name<input name="name" value="Test" /></label>
+          <label>Surname<input name="surname" value="Buyer" /></label>
+          <label class="full">Email<input name="email" type="email" value="test@example.com" /></label>
+          <button>Collect</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-checkout">
+        <h2>Checkout (capture)</h2>
+        <p class="hint">PlacetoPay · checkout(), captures a checkin, a total of 0 releases the held funds</p>
+        <form data-path="/api/placetopay/checkout">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" min="0" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP"
+          /></label>
+          <button>Capture</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-reauthorize">
+        <h2>Reauthorize</h2>
+        <p class="hint">PlacetoPay · reauthorize(), changes the amount held by a checkin</p>
+        <form data-path="/api/placetopay/reauthorize">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <label>New amount<input name="amount" type="number" step="0.01" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP"
+          /></label>
+          <button>Reauthorize</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-confirm">
+        <h2>Confirm</h2>
+        <p class="hint">PlacetoPay · confirm(), for a transaction on PENDING_CONFIRMATION</p>
+        <form data-path="/api/placetopay/confirm">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <button>Confirm</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-cancel-transaction">
+        <h2>Cancel transaction</h2>
+        <p class="hint">PlacetoPay · cancelTransaction(), for a transaction on PENDING_CONFIRMATION</p>
+        <form data-path="/api/placetopay/cancel-transaction">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <button class="danger">Cancel</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-reverse">
+        <h2>Reverse</h2>
+        <p class="hint">PlacetoPay · reverse(), without an amount the whole transaction is reversed</p>
+        <form data-path="/api/placetopay/reverse">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <label>Amount (optional)<input name="amount" type="number" step="0.01" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP"
+          /></label>
+          <button class="danger">Reverse</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-token-information">
+        <h2>Token information</h2>
+        <p class="hint">PlacetoPay · tokenInformation(), franchise, last digits, expiration and owner of a token</p>
+        <form data-path="/api/placetopay/token-information">
+          <label class="full">Token<input name="token" required /></label>
+          <button>Get information</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-instrument-information">
+        <h2>Instrument information</h2>
+        <p class="hint">PlacetoPay · instrumentInformation(), card type, requirements and credits of a token</p>
+        <form data-path="/api/placetopay/instrument-information">
+          <label class="full">Token<input name="token" required /></label>
+          <button>Get information</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-invalidate">
+        <h2>Invalidate token</h2>
+        <p class="hint">PlacetoPay · invalidateToken()</p>
+        <form data-path="/api/placetopay/invalidate">
+          <label class="full">Token<input name="token" required /></label>
+          <button class="danger">Invalidate</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <!-- Gateway -->
+
+      <section id="gw-information">
+        <h2>Information</h2>
+        <p class="hint">Gateway · information(), credits and installments available for a card</p>
+        <form data-path="/api/gateway/information">
+          <label class="full">Card number<input name="cardNumber" value="4110760000000081" required /></label>
+          <button>Get information</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-interests">
+        <h2>Interests</h2>
+        <p class="hint">
+          Gateway · interests(), installment value for the credit chosen, take the credit (kind or code, type and group
+          code) and installments from Information with the amount
+        </p>
+        <form data-path="/api/gateway/interests">
+          <label class="full">Card number<input name="cardNumber" value="4110760000000081" required /></label>
+          <label>Expiration<input name="expiration" value="12/29" required /></label>
+          <label>CVV<input name="cvv" value="123" required /></label>
+          <label
+            ><span>Credit kind <span class="muted">· e.g. MERCHANT_WITHOUT_INTEREST, ISSUER_UNKNOWN</span></span
+            ><input name="creditKind" value="MERCHANT_WITHOUT_INTEREST"
+          /></label>
+          <label>Credit code<input name="creditCode" /></label>
+          <label>Credit type<input name="creditType" /></label>
+          <label>Group code<input name="groupCode" /></label>
+          <label>Installments<input name="installment" type="number" value="3" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" value="15000" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
+          <button>Calculate</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-process">
+        <h2>Process with card</h2>
+        <p class="hint">Gateway · process(), direct payment with the card data</p>
+        <form data-path="/api/gateway/process">
+          <label class="full">Card number<input name="cardNumber" value="4110760000000081" required /></label>
+          <label>Expiration<input name="expiration" value="12/29" required /></label>
+          <label>CVV<input name="cvv" value="123" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" value="15000" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
+          <label>Document<input name="document" value="11.111.111-1" /></label>
+          <label>Document type<input name="documentType" value="CLRUT" /></label>
+          <label>Name<input name="name" value="John" /></label>
+          <label>Surname<input name="surname" value="Doe" /></label>
+          <label class="full">Email<input name="email" type="email" value="john.doe@example.com" /></label>
+          <label class="full check"
+            ><input name="requiresConfirmation" type="checkbox" /> Requires confirmation (the transaction stays on
+            PENDING_CONFIRMATION until Confirm or Cancel)</label
+          >
+          <button>Pay</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-process-dispersion">
+        <h2>Process with dispersion</h2>
+        <p class="hint">Gateway · process() with dispersions, the total is the sum of both amounts</p>
+        <form data-path="/api/gateway/process-dispersion">
+          <label class="full">Card number<input name="cardNumber" value="4110760000000081" required /></label>
+          <label>Expiration<input name="expiration" value="12/29" required /></label>
+          <label>CVV<input name="cvv" value="123" required /></label>
+          <label
+            >Principal merchant amount<input name="principalAmount" type="number" step="0.01" value="5000"
+          /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
+          <label>Agreement<input name="agreement" type="number" required /></label>
+          <label>Agreement type<input name="agreementType" value="MERCHANT" /></label>
+          <label>Agreement amount<input name="agreementAmount" type="number" step="0.01" value="10000" /></label>
+          <label>Document<input name="document" value="11.111.111-1" /></label>
+          <label>Document type<input name="documentType" value="CLRUT" /></label>
+          <label>Name<input name="name" value="John" /></label>
+          <label>Surname<input name="surname" value="Doe" /></label>
+          <label class="full">Email<input name="email" type="email" value="john.doe@example.com" /></label>
+          <label class="full check"
+            ><input name="requiresConfirmation" type="checkbox" /> Requires confirmation (the transaction stays on
+            PENDING_CONFIRMATION until Confirm or Cancel)</label
+          >
+          <button>Pay</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-preauthorize">
+        <h2>Preauthorization (checkin)</h2>
+        <p class="hint">
+          Gateway · process() with action checkin, only holds the funds: adjust them with Reauthorize and capture them
+          with Checkout
+        </p>
+        <form data-path="/api/gateway/preauthorize">
+          <label class="full">Card number<input name="cardNumber" value="4110760000000081" required /></label>
+          <label>Expiration<input name="expiration" value="12/29" required /></label>
+          <label>CVV<input name="cvv" value="123" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" value="15000" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
+          <label>Document<input name="document" value="11.111.111-1" /></label>
+          <label>Document type<input name="documentType" value="CLRUT" /></label>
+          <label>Name<input name="name" value="John" /></label>
+          <label>Surname<input name="surname" value="Doe" /></label>
+          <label class="full">Email<input name="email" type="email" value="john.doe@example.com" /></label>
+          <button>Hold funds</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-preauthorize-token">
+        <h2>Preauthorization (checkin) with token</h2>
+        <p class="hint">
+          Gateway · process() with action checkin and a token from Tokenize, only holds the funds: adjust them with
+          Reauthorize and capture them with Checkout
+        </p>
+        <form data-path="/api/gateway/preauthorize-token">
+          <label class="full">Token<input name="token" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" min="0" value="15000" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP" required
+          /></label>
+          <label>Document<input name="document" value="11.111.111-1" /></label>
+          <label>Document type<input name="documentType" value="CLRUT" /></label>
+          <label>Name<input name="name" value="John" /></label>
+          <label>Surname<input name="surname" value="Doe" /></label>
+          <label class="full">Email<input name="email" type="email" value="john.doe@example.com" /></label>
+          <button>Hold funds</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-process-token">
+        <h2>Process with token</h2>
+        <p class="hint">Gateway · process(), direct payment with a token from Tokenize</p>
+        <form data-path="/api/gateway/process-token">
+          <label class="full">Token<input name="token" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" value="15000" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
+          <label>Document<input name="document" value="11.111.111-1" /></label>
+          <label>Document type<input name="documentType" value="CLRUT" /></label>
+          <label>Name<input name="name" value="John" /></label>
+          <label>Surname<input name="surname" value="Doe" /></label>
+          <label class="full">Email<input name="email" type="email" value="john.doe@example.com" /></label>
+          <button>Pay</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-tokenize">
+        <h2>Tokenize</h2>
+        <p class="hint">Gateway · tokenize(), stores the card without charging it</p>
+        <form data-path="/api/gateway/tokenize">
+          <label class="full">Card number<input name="cardNumber" value="4110760000000081" required /></label>
+          <label>Expiration<input name="expiration" value="12/29" required /></label>
+          <label>CVV<input name="cvv" value="123" required /></label>
+          <label>Name<input name="name" value="John" /></label>
+          <label>Surname<input name="surname" value="Doe" /></label>
+          <label class="full">Email<input name="email" type="email" value="john.doe@example.com" /></label>
+          <button>Tokenize</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-query">
+        <h2>Query</h2>
+        <p class="hint">Gateway · query()</p>
+        <form data-path="/api/gateway/query">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <button>Query</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-search">
+        <h2>Search</h2>
+        <p class="hint">Gateway · search(), finds the transactions by your reference and amount</p>
+        <form data-path="/api/gateway/search">
+          <label class="full">Reference<input name="reference" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" value="15000" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP" required
+          /></label>
+          <button>Search</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-checkout">
+        <h2>Checkout (capture)</h2>
+        <p class="hint">Gateway · checkout(), captures a checkin, a total of 0 releases the held funds</p>
+        <form data-path="/api/gateway/checkout">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <label>Authorization<input name="authorization" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" min="0" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
+          <button>Capture</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-reauthorize">
+        <h2>Reauthorize</h2>
+        <p class="hint">Gateway · reauthorize(), changes the amount held by a checkin</p>
+        <form data-path="/api/gateway/reauthorize">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <label>Authorization (optional)<input name="authorization" /></label>
+          <label>New amount<input name="amount" type="number" step="0.01" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
+          <button>Reauthorize</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-confirm">
+        <h2>Confirm</h2>
+        <p class="hint">Gateway · confirm(), for a transaction on PENDING_CONFIRMATION</p>
+        <form data-path="/api/gateway/confirm">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <button>Confirm</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-cancel">
+        <h2>Cancel</h2>
+        <p class="hint">Gateway · cancel(), for a transaction on PENDING_CONFIRMATION</p>
+        <form data-path="/api/gateway/cancel">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <button class="danger">Cancel</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-refund">
+        <h2>Refund</h2>
+        <p class="hint">Gateway · refund(), without an amount the whole transaction is refunded</p>
+        <form data-path="/api/gateway/refund">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <label>Authorization (optional)<input name="authorization" /></label>
+          <label>Amount (optional)<input name="amount" type="number" step="0.01" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
+          <button class="danger">Refund</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-reverse">
+        <h2>Reverse</h2>
+        <p class="hint">Gateway · reverse(), the same day the transaction was made</p>
+        <form data-path="/api/gateway/reverse">
+          <label>Internal reference<input name="internalReference" type="number" required /></label>
+          <label>Authorization (optional)<input name="authorization" /></label>
+          <button class="danger">Reverse</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-invalidate">
+        <h2>Invalidate token</h2>
+        <p class="hint">Gateway · invalidateToken()</p>
+        <form data-path="/api/gateway/invalidate">
+          <label class="full">Token<input name="token" required /></label>
+          <button class="danger">Invalidate</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <!-- Other -->
+
+      <section id="json">
+        <h2>Free JSON request</h2>
+        <p class="hint">The JSON goes as it is to the method of the SDK chosen, the SDK adds the auth</p>
+        <form data-path="/api/json">
+          <label class="full"
+            >Method<select name="method">
+              <option>placetopay.request</option>
+              <option>placetopay.collect</option>
+              <option>placetopay.transaction</option>
+              <option>placetopay.tokenInformation</option>
+              <option>placetopay.instrumentInformation</option>
+              <option>placetopay.invalidateToken</option>
+              <option>gateway.process</option>
+              <option>gateway.information</option>
+              <option>gateway.interests</option>
+              <option>gateway.tokenize</option>
+              <option>gateway.transaction</option>
+              <option>gateway.invalidateToken</option>
+            </select></label
+          >
+          <label class="full"
+            >Request<textarea name="payload" required>
+{
+  "payment": { "reference": "NODE_1", "description": "Testing", "amount": { "currency": "COP", "total": 10000 } },
+  "returnUrl": "http://127.0.0.1:8090/",
+  "ipAddress": "127.0.0.1",
+  "userAgent": "sdk-portal"
+}</textarea>
+          </label>
+          <button>Send</button>
+        </form>
+        <pre></pre>
+      </section>
+    </main>
+
+    <script>
+      // Shows the section of the menu item in the url hash
+      function show() {
+        const id = location.hash.slice(1) || 'p2p-create';
+        for (const section of document.querySelectorAll('section'))
+          section.classList.toggle('active', section.id === id);
+        for (const link of document.querySelectorAll('nav a')) link.classList.toggle('active', link.hash === `#${id}`);
+      }
+      window.addEventListener('hashchange', show);
+      show();
+
+      // The token stored by a subscription session, from the instrument of the query
+      function tokenOf(json) {
+        const fields = Object.fromEntries((json.subscription?.instrument ?? []).map((f) => [f.keyword, f.value]));
+        if (!fields.token) return undefined;
+
+        return `Token: ${fields.token}\n${fields.franchiseName ?? ''} ****${fields.lastDigits ?? ''} valid until ${fields.validUntil ?? ''}`;
+      }
+
+      for (const form of document.querySelectorAll('form')) {
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const out = form.nextElementSibling;
+          out.nextElementSibling?.remove();
+          if (out.previousElementSibling?.classList.contains('token')) out.previousElementSibling.remove();
+
+          const response = await fetch(form.dataset.path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            // Empty fields are not sent, so the server uses its defaults
+            body: JSON.stringify(Object.fromEntries([...new FormData(form)].filter(([, value]) => value !== ''))),
+          });
+          const json = await response.json();
+          out.textContent = `HTTP ${response.status}\n\n${JSON.stringify(json, null, 2)}`;
+
+          const token = tokenOf(json);
+          if (token) {
+            const box = Object.assign(document.createElement('pre'), { className: 'token', textContent: token });
+            out.before(box);
+          }
+
+          if (json.processUrl) {
+            const link = Object.assign(document.createElement('a'), {
+              href: json.processUrl,
+              target: '_blank',
+              className: 'cta',
+              textContent: '→ Open processUrl to continue the payment',
+            });
+            out.after(link);
+          }
+        });
+      }
+
+      // Coming back from Checkout (returnUrl): query the session and show its result
+      const params = new URLSearchParams(location.search);
+      const queryForm = document.querySelector('form[data-path="/api/placetopay/query"]');
+      if (params.has('requestId')) {
+        queryForm.requestId.value = params.get('requestId');
+        queryForm.requestSubmit();
+      } else if (params.has('expired')) {
+        queryForm.nextElementSibling.textContent =
+          'The portal was restarted after the session was created, query it with its requestId';
+      }
+      history.replaceState(null, '', location.pathname + location.hash);
+    </script>
+  </body>
+</html>

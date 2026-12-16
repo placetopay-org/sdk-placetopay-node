@@ -1,0 +1,38 @@
+{
+  "requestId": 373,
+  "status": {
+    "status": "REJECTED",
+    "reason": "?C",
+    "message": "La petición ha sido cancelada por el usuario",
+    "date": "2017-05-17T16:13:52-05:00"
+  },
+  "request": {
+    "locale": "es_CO",
+    "payer": null,
+    "buyer": {
+      "document": "1040035000",
+      "documentType": "CC",
+      "name": "Ramiro",
+      "surname": "Schultz",
+      "email": "dcallem88@msn.com",
+      "mobile": "3006108300"
+    },
+    "payment": null,
+    "subscription": {
+      "reference": "TEST_20170517_211300",
+      "description": "Molestiae expedita mollitia natus eligendi."
+    },
+    "fields": null,
+    "returnUrl": "http://redirect.p2p.dev/client",
+    "paymentMethod": null,
+    "cancelUrl": null,
+    "ipAddress": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.98 Safari/537.36",
+    "expiration": "2017-05-18T21:13:00+00:00",
+    "captureAddress": false,
+    "skipResult": false,
+    "noBuyerFill": false
+  },
+  "payment": null,
+  "subscription": null
+}

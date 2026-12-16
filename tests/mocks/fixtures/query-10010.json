@@ -1,0 +1,137 @@
+{
+  "requestId": 328759,
+  "status": {
+    "status": "APPROVED",
+    "reason": "00",
+    "message": "La petición ha sido aprobada exitosamente",
+    "date": "2021-09-23T19:00:08-05:00"
+  },
+  "request": {
+    "locale": "es_CO",
+    "buyer": {
+      "document": "1040035000",
+      "documentType": "CC",
+      "name": "Nakia",
+      "surname": "Walker",
+      "email": "dnetix@yopmail.com",
+      "mobile": 3006108300
+    },
+    "payer": {
+      "document": "1036949824",
+      "documentType": "CI",
+      "name": "Diego",
+      "surname": "osorio",
+      "email": "dnetix@yopmail.com",
+      "mobile": "3102903560"
+    },
+    "payment": {
+      "reference": "800166551",
+      "description": "Pago en micrositio",
+      "amount": {
+        "currency": "COP",
+        "total": 3809000
+      },
+      "allowPartial": true,
+      "subscribe": false
+    },
+    "fields": [
+      {
+        "keyword": "_processUrl_",
+        "value": "https://test.placetopay.ec/redirection/session/328759/ccad4021c274a7dc3ef71f526f2b1cb5",
+        "displayOn": "none"
+      }
+    ],
+    "returnUrl": "https://dnetix.co/ping/test",
+    "ipAddress": "186.84.220.137",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.1 Mobile/15E148 Safari/604.1",
+    "expiration": "2021-10-19T17:05:23-05:00"
+  },
+  "payment": [
+    {
+      "status": {
+        "status": "APPROVED",
+        "reason": "00",
+        "message": "Aprobada",
+        "date": "2021-09-23T18:59:45-05:00"
+      },
+      "internalReference": "230192",
+      "paymentMethod": "diners",
+      "paymentMethodName": "Diners",
+      "issuerName": "Diners",
+      "amount": {
+        "from": {
+          "currency": "COP",
+          "total": 3809000
+        },
+        "to": {
+          "currency": "USD",
+          "total": 990.58
+        },
+        "factor": 0.0002600630086636913
+      },
+      "authorization": "999999",
+      "reference": "800166551",
+      "receipt": "230192",
+      "franchise": "ID_DN",
+      "refunded": false,
+      "processorFields": [
+        {
+          "keyword": "merchantCode",
+          "value": "1065152",
+          "displayOn": "none"
+        },
+        {
+          "keyword": "terminalNumber",
+          "value": "00990099",
+          "displayOn": "none"
+        },
+        {
+          "keyword": "credit",
+          "value": {
+            "code": 1,
+            "type": "03",
+            "groupCode": "X",
+            "installments": 9
+          },
+          "displayOn": "none"
+        },
+        {
+          "keyword": "totalAmount",
+          "value": 3809000,
+          "displayOn": "none"
+        },
+        {
+          "keyword": "interestAmount",
+          "value": 0,
+          "displayOn": "none"
+        },
+        {
+          "keyword": "installmentAmount",
+          "value": 423205.13,
+          "displayOn": "none"
+        },
+        {
+          "keyword": "iceAmount",
+          "value": 0,
+          "displayOn": "none"
+        },
+        {
+          "keyword": "bin",
+          "value": "365454",
+          "displayOn": "none"
+        },
+        {
+          "keyword": "expiration",
+          "value": "1122",
+          "displayOn": "none"
+        },
+        {
+          "keyword": "lastDigits",
+          "value": "0008",
+          "displayOn": "none"
+        }
+      ]
+    }
+  ],
+  "subscription": null
+}

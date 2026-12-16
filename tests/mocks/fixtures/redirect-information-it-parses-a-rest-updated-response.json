@@ -1,0 +1,96 @@
+{
+  "requestId": 371,
+  "status": {
+    "status": "PENDING",
+    "reason": "PT",
+    "message": "La petición se encuentra pendiente",
+    "date": "2017-05-17T15:57:44-05:00"
+  },
+  "request": {
+    "locale": "es_CO",
+    "payer": {
+      "document": "1040035000",
+      "documentType": "CC",
+      "name": "Diego",
+      "surname": "Calle",
+      "email": "dnetix@gmail.com",
+      "mobile": "3006108399",
+      "address": {
+        "street": "123 Main Street",
+        "city": "Chesterfield",
+        "postalCode": "63017",
+        "country": "US"
+      }
+    },
+    "buyer": {
+      "document": "1040035000",
+      "documentType": "CC",
+      "name": "Aisha",
+      "surname": "Nikolaus",
+      "email": "dcallem88@msn.com",
+      "mobile": "3006108300"
+    },
+    "payment": {
+      "reference": "TEST_20170517_205552",
+      "description": "Ut aut consequatur maxime doloremque iure voluptatem omnis.",
+      "amount": {
+        "currency": "USD",
+        "total": "178"
+      },
+      "allowPartial": false
+    },
+    "subscription": null,
+    "fields": null,
+    "returnUrl": "http://redirect.p2p.dev/client",
+    "paymentMethod": null,
+    "cancelUrl": null,
+    "ipAddress": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/57.0.2987.98 Safari/537.36",
+    "expiration": "2017-05-18T20:55:52+00:00",
+    "captureAddress": false,
+    "skipResult": false,
+    "noBuyerFill": false
+  },
+  "payment": [
+    {
+      "status": {
+        "status": "REJECTED",
+        "reason": "01",
+        "message": "Negada, Transacción declinada",
+        "date": "2017-05-17T15:56:37-05:00"
+      },
+      "internalReference": 1447498827,
+      "paymentMethod": "masterpass",
+      "paymentMethodName": "MasterCard",
+      "amount": {
+        "from": {
+          "currency": "USD",
+          "total": 178
+        },
+        "to": {
+          "currency": "COP",
+          "total": 511433.16
+        },
+        "factor": 2873.22
+      },
+      "authorization": "000000",
+      "reference": "TEST_20170517_205552",
+      "receipt": "1495054597",
+      "franchise": "RM_MC",
+      "refunded": false,
+      "processorFields": [
+        {
+          "keyword": "lastDigits",
+          "value": "****0206",
+          "displayOn": "none"
+        },
+        {
+          "keyword": "id",
+          "value": "e6bc23b9f16980bc3e5422dbb6218f59",
+          "displayOn": "none"
+        }
+      ]
+    }
+  ],
+  "subscription": null
+}
