@@ -29,7 +29,7 @@ const placetopay = new PlacetoPay({
   login: 'YOUR_LOGIN', // Provided by PlacetoPay
   tranKey: 'YOUR_TRANSACTIONAL_KEY', // Provided by PlacetoPay
   baseUrl: 'https://THE_BASE_URL_TO_POINT_AT',
-  timeout: 10_000, // (optional) milliseconds, 15000 by default
+  timeout: 10000, // (optional) milliseconds, 15000 by default
   algorithm: 'sha256', // (optional) tranKey digest, sha256 by default as documented, sha1 is still accepted by Checkout
   logger: console, // (optional) any object with debug() and warn(), nothing is logged by default
 });
