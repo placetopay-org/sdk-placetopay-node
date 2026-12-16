@@ -52,6 +52,9 @@ const gatewayPayment = (body: Body) => ({
   amount: { currency: body.currency ?? 'CLP', total: Number(body.amount ?? 15000) },
 });
 
+// Value of the form, only when it was filled
+const filled = (value: string | undefined) => (value === '' ? undefined : value);
+
 // Amount of the form, only when it was filled, for the actions where it is optional
 const optionalAmount = (body: Body, currency: string) =>
   body.amount ? { currency: body.currency ?? currency, total: Number(body.amount) } : undefined;
@@ -189,10 +192,10 @@ const routes: Record<string, (body: Body) => Promise<unknown>> = {
         card: card(body),
         credit: {
           installment: Number(body.installment ?? 1),
-          code: body.creditCode || undefined,
-          type: body.creditType || undefined,
-          groupCode: body.groupCode || undefined,
-          kind: body.creditKind || undefined,
+          code: filled(body.creditCode),
+          type: filled(body.creditType),
+          groupCode: filled(body.groupCode),
+          kind: filled(body.creditKind),
         },
       },
       payment: gatewayPayment(body),
