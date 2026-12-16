@@ -21,9 +21,6 @@ import type { JsonObject } from './utils/object.js';
 import { resolve } from './utils/resolve.js';
 import { sendRequest } from './utils/send-request.js';
 
-/**
- * The same options of PlacetoPay, with the baseUrl of the Gateway and the credentials of a site enabled for it.
- */
 export type GatewayOptions = PlacetoPayOptions;
 
 export interface TransactionActionOptions {

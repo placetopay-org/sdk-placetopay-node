@@ -480,15 +480,19 @@
       <section id="gw-interests">
         <h2>Interests</h2>
         <p class="hint">
-          Gateway · interests(), installment value for the credit chosen, take the credit from Information
+          Gateway · interests(), installment value for the credit chosen, take the credit (kind or code, type and group code) and installments from Information with the amount
         </p>
         <form data-path="/api/gateway/interests">
           <label class="full">Card number<input name="cardNumber" value="4110760000000081" required /></label>
           <label>Expiration<input name="expiration" value="12/29" required /></label>
           <label>CVV<input name="cvv" value="123" required /></label>
-          <label>Credit code<input name="creditCode" value="1" /></label>
-          <label>Credit type<input name="creditType" value="03" /></label>
-          <label>Group code<input name="groupCode" value="X" /></label>
+          <label
+            ><span>Credit kind <span class="muted">· e.g. MERCHANT_WITHOUT_INTEREST, ISSUER_UNKNOWN</span></span
+            ><input name="creditKind" value="MERCHANT_WITHOUT_INTEREST"
+          /></label>
+          <label>Credit code<input name="creditCode" /></label>
+          <label>Credit type<input name="creditType" /></label>
+          <label>Group code<input name="groupCode" /></label>
           <label>Installments<input name="installment" type="number" value="3" required /></label>
           <label>Amount<input name="amount" type="number" step="0.01" value="15000" /></label>
           <label

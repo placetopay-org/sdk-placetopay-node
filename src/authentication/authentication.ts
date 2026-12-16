@@ -40,7 +40,6 @@ export class Authentication {
     this.#tranKey = options.tranKey;
     this.algorithm = options.algorithm ?? DEFAULT_ALGORITHM;
     this.additional = options.additional ?? {};
-    // As in the PHP SDK, the generated nonce is kept encoded, the service decodes the one received once
     this.#auth = options.auth ?? { seed: isoDate(), nonce: encode(randomBytes(16).toString('hex')) };
   }
 

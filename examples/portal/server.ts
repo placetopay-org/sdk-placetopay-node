@@ -189,9 +189,10 @@ const routes: Record<string, (body: Body) => Promise<unknown>> = {
         card: card(body),
         credit: {
           installment: Number(body.installment ?? 1),
-          code: body.creditCode,
-          type: body.creditType,
-          groupCode: body.groupCode,
+          code: body.creditCode || undefined,
+          type: body.creditType || undefined,
+          groupCode: body.groupCode || undefined,
+          kind: body.creditKind || undefined,
         },
       },
       payment: gatewayPayment(body),
