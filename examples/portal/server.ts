@@ -56,6 +56,15 @@ const gatewayPayment = (body: Body) => ({
 const optionalAmount = (body: Body, currency: string) =>
   body.amount ? { currency: body.currency ?? currency, total: Number(body.amount) } : undefined;
 
+// collect() charges without the user, so the payer is sent by the merchant
+const collectPayer = (body: Body) => ({
+  name: body.name ?? 'Test',
+  surname: body.surname ?? 'Buyer',
+  email: body.email ?? 'test@example.com',
+  document: body.document ?? '1040035000',
+  documentType: body.documentType ?? 'CC',
+});
+
 // The user comes back to /return/{key}, which shows the result of the session (and its token)
 const session = async (init: Omit<RedirectRequestInit, 'returnUrl'>) => {
   const key = randomUUID();
@@ -105,11 +114,24 @@ const routes: Record<string, (body: Body) => Promise<unknown>> = {
           },
         ],
       },
+      // The transaction stays on PENDING_CONFIRMATION until it is confirmed or cancelled
+      metadata: body.requiresConfirmation ? { requiresConfirmation: true } : undefined,
     });
   },
 
   '/api/placetopay/create-preauthorization': (body) =>
     session({ type: 'checkin', payment: sessionPayment(body, 'Demo preauthorization') }),
+
+  // Holds the funds with a token, without redirecting the user
+  '/api/placetopay/create-preauthorization-token': (body) =>
+    checkout().collect({
+      type: 'checkin',
+      payer: collectPayer(body),
+      payment: sessionPayment(body, 'Demo preauthorization with token'),
+      instrument: { token: { token: body.token ?? '' } },
+      ipAddress: '127.0.0.1',
+      userAgent: USER_AGENT,
+    }),
 
   '/api/placetopay/create-subscription': (body) =>
     session({
@@ -125,13 +147,7 @@ const routes: Record<string, (body: Body) => Promise<unknown>> = {
 
   '/api/placetopay/collect': (body) =>
     checkout().collect({
-      payer: {
-        name: body.name ?? 'Test',
-        surname: body.surname ?? 'Buyer',
-        email: body.email ?? 'test@example.com',
-        document: body.document ?? '1040035000',
-        documentType: body.documentType ?? 'CC',
-      },
+      payer: collectPayer(body),
       payment: {
         reference: reference('COLLECT'),
         description: 'Collect via token',
@@ -161,18 +177,6 @@ const routes: Record<string, (body: Body) => Promise<unknown>> = {
   '/api/placetopay/instrument-information': (body) =>
     checkout().instrumentInformation({ instrument: { token: { token: body.token ?? '' } } }),
 
-  // Checks the signature of a notification sent by PlacetoPay
-  '/api/placetopay/notification': (body) => {
-    const notification = checkout().readNotification(parseJson(body.payload));
-
-    return Promise.resolve({
-      valid: notification.isValid(),
-      signature: notification.signature,
-      expectedSignature: notification.expectedSignature(),
-      notification,
-    });
-  },
-
   '/api/placetopay/invalidate': (body) =>
     checkout().invalidateToken({ instrument: { token: { token: body.token ?? '' } } }),
 
@@ -198,6 +202,8 @@ const routes: Record<string, (body: Body) => Promise<unknown>> = {
       payer: gatewayPayer(body),
       instrument: { card: card(body) },
       payment: gatewayPayment(body),
+      // The transaction stays on PENDING_CONFIRMATION until it is confirmed or cancelled
+      metadata: body.requiresConfirmation ? { requiresConfirmation: true } : undefined,
       ipAddress: '127.0.0.1',
       userAgent: USER_AGENT,
     }),
@@ -229,6 +235,8 @@ const routes: Record<string, (body: Body) => Promise<unknown>> = {
           },
         },
       ],
+      // The transaction stays on PENDING_CONFIRMATION until it is confirmed or cancelled
+      metadata: body.requiresConfirmation ? { requiresConfirmation: true } : undefined,
       ipAddress: '127.0.0.1',
       userAgent: USER_AGENT,
     });
@@ -240,6 +248,17 @@ const routes: Record<string, (body: Body) => Promise<unknown>> = {
       action: 'checkin',
       payer: gatewayPayer(body),
       instrument: { card: card(body) },
+      payment: gatewayPayment(body),
+      ipAddress: '127.0.0.1',
+      userAgent: USER_AGENT,
+    }),
+
+  // Holds the funds with a token of Tokenize, without the card data
+  '/api/gateway/preauthorize-token': (body) =>
+    gw().process({
+      action: 'checkin',
+      payer: gatewayPayer(body),
+      instrument: { token: { token: body.token ?? '' } },
       payment: gatewayPayment(body),
       ipAddress: '127.0.0.1',
       userAgent: USER_AGENT,

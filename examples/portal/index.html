@@ -112,6 +112,9 @@
       .full {
         grid-column: 1 / -1;
       }
+      .muted {
+        color: #9ca3af;
+      }
       label {
         display: grid;
         gap: 0.2rem;
@@ -182,6 +185,7 @@
         <a href="#p2p-create">Create session</a>
         <a href="#p2p-create-dispersion">Create session with dispersion</a>
         <a href="#p2p-create-preauthorization">Create preauthorization (checkin)</a>
+        <a href="#p2p-create-preauthorization-token">Create preauthorization (checkin) with token</a>
         <a href="#p2p-create-subscription">Create subscription session</a>
         <a href="#p2p-query">Query session</a>
         <a href="#p2p-cancel">Cancel session</a>
@@ -196,8 +200,6 @@
         <a href="#p2p-token-information">Token information</a>
         <a href="#p2p-instrument-information">Instrument information</a>
         <a href="#p2p-invalidate">Invalidate token</a>
-        <div class="subgroup">Notifications</div>
-        <a href="#p2p-notification">Read notification</a>
 
         <div class="group">Gateway</div>
         <div class="subgroup">Payments</div>
@@ -206,6 +208,7 @@
         <a href="#gw-process">Process with card</a>
         <a href="#gw-process-dispersion">Process with dispersion</a>
         <a href="#gw-preauthorize">Preauthorization (checkin)</a>
+        <a href="#gw-preauthorize-token">Preauthorization (checkin) with token</a>
         <a href="#gw-query">Query</a>
         <a href="#gw-search">Search</a>
         <div class="subgroup">Transactions</div>
@@ -236,7 +239,10 @@
         <p class="hint">PlacetoPay · request()</p>
         <form data-path="/api/placetopay/create">
           <label>Amount<input name="amount" type="number" step="0.01" value="50000" required /></label>
-          <label>Currency<input name="currency" value="COP" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP" required
+          /></label>
           <label class="full">Description<input name="description" value="Demo session" /></label>
           <label class="full check"
             ><input name="requiresConfirmation" type="checkbox" /> Requires confirmation (the transaction stays on
@@ -254,11 +260,18 @@
           <label
             >Principal merchant amount<input name="principalAmount" type="number" step="0.01" value="30000"
           /></label>
-          <label>Currency<input name="currency" value="COP" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP"
+          /></label>
           <label>Agreement<input name="agreement" type="number" required /></label>
           <label>Agreement type<input name="agreementType" value="MERCHANT" /></label>
           <label>Agreement amount<input name="agreementAmount" type="number" step="0.01" value="20000" /></label>
           <label>Description<input name="description" value="Demo dispersion" /></label>
+          <label class="full check"
+            ><input name="requiresConfirmation" type="checkbox" /> Requires confirmation (the transaction stays on
+            PENDING_CONFIRMATION until Confirm or Cancel transaction)</label
+          >
           <button>Create</button>
         </form>
         <pre></pre>
@@ -272,8 +285,35 @@
         </p>
         <form data-path="/api/placetopay/create-preauthorization">
           <label>Amount<input name="amount" type="number" step="0.01" value="50000" required /></label>
-          <label>Currency<input name="currency" value="COP" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP" required
+          /></label>
           <label class="full">Description<input name="description" value="Demo preauthorization" /></label>
+          <button>Create</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="p2p-create-preauthorization-token">
+        <h2>Create preauthorization (checkin) with token</h2>
+        <p class="hint">
+          PlacetoPay · collect() with type checkin, holds the funds with a token of a subscription session, without
+          redirecting the user. Adjust it with Reauthorize and capture it with Checkout
+        </p>
+        <form data-path="/api/placetopay/create-preauthorization-token">
+          <label class="full">Token<input name="token" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" min="0" value="5000" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP" required
+          /></label>
+          <label class="full">Description<input name="description" value="Demo preauthorization with token" /></label>
+          <label>Document<input name="document" value="1040035000" /></label>
+          <label>Document type<input name="documentType" value="CC" /></label>
+          <label>Name<input name="name" value="Test" /></label>
+          <label>Surname<input name="surname" value="Buyer" /></label>
+          <label class="full">Email<input name="email" type="email" value="test@example.com" /></label>
           <button>Create</button>
         </form>
         <pre></pre>
@@ -316,7 +356,10 @@
         <form data-path="/api/placetopay/collect">
           <label class="full">Token<input name="token" required /></label>
           <label>Amount<input name="amount" type="number" step="0.01" value="10000" /></label>
-          <label>Currency<input name="currency" value="COP" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP"
+          /></label>
           <label>Document<input name="document" value="1040035000" /></label>
           <label>Document type<input name="documentType" value="CC" /></label>
           <label>Name<input name="name" value="Test" /></label>
@@ -332,8 +375,11 @@
         <p class="hint">PlacetoPay · checkout(), captures a checkin, a total of 0 releases the held funds</p>
         <form data-path="/api/placetopay/checkout">
           <label>Internal reference<input name="internalReference" type="number" required /></label>
-          <label>Amount (optional)<input name="amount" type="number" step="0.01" /></label>
-          <label>Currency<input name="currency" value="COP" /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" min="0" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP"
+          /></label>
           <button>Capture</button>
         </form>
         <pre></pre>
@@ -345,7 +391,10 @@
         <form data-path="/api/placetopay/reauthorize">
           <label>Internal reference<input name="internalReference" type="number" required /></label>
           <label>New amount<input name="amount" type="number" step="0.01" required /></label>
-          <label>Currency<input name="currency" value="COP" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP"
+          /></label>
           <button>Reauthorize</button>
         </form>
         <pre></pre>
@@ -377,7 +426,10 @@
         <form data-path="/api/placetopay/reverse">
           <label>Internal reference<input name="internalReference" type="number" required /></label>
           <label>Amount (optional)<input name="amount" type="number" step="0.01" /></label>
-          <label>Currency<input name="currency" value="COP" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="COP"
+          /></label>
           <button class="danger">Reverse</button>
         </form>
         <pre></pre>
@@ -399,25 +451,6 @@
         <form data-path="/api/placetopay/instrument-information">
           <label class="full">Token<input name="token" required /></label>
           <button>Get information</button>
-        </form>
-        <pre></pre>
-      </section>
-
-      <section id="p2p-notification">
-        <h2>Read notification</h2>
-        <p class="hint">
-          PlacetoPay · readNotification(), paste the notification sent by PlacetoPay to check its signature with the
-          tranKey of the .env
-        </p>
-        <form data-path="/api/placetopay/notification">
-          <label class="full"
-            >Notification<textarea
-              name="payload"
-              required
-              placeholder='{ "status": { "status": "APPROVED", "date": "..." }, "requestId": 1, "reference": "...", "signature": "..." }'
-            ></textarea>
-          </label>
-          <button>Check</button>
         </form>
         <pre></pre>
       </section>
@@ -458,7 +491,10 @@
           <label>Group code<input name="groupCode" value="X" /></label>
           <label>Installments<input name="installment" type="number" value="3" required /></label>
           <label>Amount<input name="amount" type="number" step="0.01" value="15000" /></label>
-          <label>Currency<input name="currency" value="CLP" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
           <button>Calculate</button>
         </form>
         <pre></pre>
@@ -472,12 +508,19 @@
           <label>Expiration<input name="expiration" value="12/29" required /></label>
           <label>CVV<input name="cvv" value="123" required /></label>
           <label>Amount<input name="amount" type="number" step="0.01" value="15000" /></label>
-          <label>Currency<input name="currency" value="CLP" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
           <label>Document<input name="document" value="11.111.111-1" /></label>
           <label>Document type<input name="documentType" value="CLRUT" /></label>
           <label>Name<input name="name" value="John" /></label>
           <label>Surname<input name="surname" value="Doe" /></label>
           <label class="full">Email<input name="email" type="email" value="john.doe@example.com" /></label>
+          <label class="full check"
+            ><input name="requiresConfirmation" type="checkbox" /> Requires confirmation (the transaction stays on
+            PENDING_CONFIRMATION until Confirm or Cancel)</label
+          >
           <button>Pay</button>
         </form>
         <pre></pre>
@@ -493,7 +536,10 @@
           <label
             >Principal merchant amount<input name="principalAmount" type="number" step="0.01" value="5000"
           /></label>
-          <label>Currency<input name="currency" value="CLP" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
           <label>Agreement<input name="agreement" type="number" required /></label>
           <label>Agreement type<input name="agreementType" value="MERCHANT" /></label>
           <label>Agreement amount<input name="agreementAmount" type="number" step="0.01" value="10000" /></label>
@@ -502,6 +548,10 @@
           <label>Name<input name="name" value="John" /></label>
           <label>Surname<input name="surname" value="Doe" /></label>
           <label class="full">Email<input name="email" type="email" value="john.doe@example.com" /></label>
+          <label class="full check"
+            ><input name="requiresConfirmation" type="checkbox" /> Requires confirmation (the transaction stays on
+            PENDING_CONFIRMATION until Confirm or Cancel)</label
+          >
           <button>Pay</button>
         </form>
         <pre></pre>
@@ -518,7 +568,33 @@
           <label>Expiration<input name="expiration" value="12/29" required /></label>
           <label>CVV<input name="cvv" value="123" required /></label>
           <label>Amount<input name="amount" type="number" step="0.01" value="15000" /></label>
-          <label>Currency<input name="currency" value="CLP" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
+          <label>Document<input name="document" value="11.111.111-1" /></label>
+          <label>Document type<input name="documentType" value="CLRUT" /></label>
+          <label>Name<input name="name" value="John" /></label>
+          <label>Surname<input name="surname" value="Doe" /></label>
+          <label class="full">Email<input name="email" type="email" value="john.doe@example.com" /></label>
+          <button>Hold funds</button>
+        </form>
+        <pre></pre>
+      </section>
+
+      <section id="gw-preauthorize-token">
+        <h2>Preauthorization (checkin) with token</h2>
+        <p class="hint">
+          Gateway · process() with action checkin and a token from Tokenize, only holds the funds: adjust them with
+          Reauthorize and capture them with Checkout
+        </p>
+        <form data-path="/api/gateway/preauthorize-token">
+          <label class="full">Token<input name="token" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" min="0" value="15000" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP" required
+          /></label>
           <label>Document<input name="document" value="11.111.111-1" /></label>
           <label>Document type<input name="documentType" value="CLRUT" /></label>
           <label>Name<input name="name" value="John" /></label>
@@ -535,7 +611,10 @@
         <form data-path="/api/gateway/process-token">
           <label class="full">Token<input name="token" required /></label>
           <label>Amount<input name="amount" type="number" step="0.01" value="15000" /></label>
-          <label>Currency<input name="currency" value="CLP" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
           <label>Document<input name="document" value="11.111.111-1" /></label>
           <label>Document type<input name="documentType" value="CLRUT" /></label>
           <label>Name<input name="name" value="John" /></label>
@@ -577,7 +656,10 @@
         <form data-path="/api/gateway/search">
           <label class="full">Reference<input name="reference" required /></label>
           <label>Amount<input name="amount" type="number" step="0.01" value="15000" required /></label>
-          <label>Currency<input name="currency" value="CLP" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP" required
+          /></label>
           <button>Search</button>
         </form>
         <pre></pre>
@@ -588,9 +670,12 @@
         <p class="hint">Gateway · checkout(), captures a checkin, a total of 0 releases the held funds</p>
         <form data-path="/api/gateway/checkout">
           <label>Internal reference<input name="internalReference" type="number" required /></label>
-          <label>Authorization (optional)<input name="authorization" /></label>
-          <label>Amount (optional)<input name="amount" type="number" step="0.01" /></label>
-          <label>Currency<input name="currency" value="CLP" /></label>
+          <label>Authorization<input name="authorization" required /></label>
+          <label>Amount<input name="amount" type="number" step="0.01" min="0" required /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
           <button>Capture</button>
         </form>
         <pre></pre>
@@ -603,7 +688,10 @@
           <label>Internal reference<input name="internalReference" type="number" required /></label>
           <label>Authorization (optional)<input name="authorization" /></label>
           <label>New amount<input name="amount" type="number" step="0.01" required /></label>
-          <label>Currency<input name="currency" value="CLP" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
           <button>Reauthorize</button>
         </form>
         <pre></pre>
@@ -636,7 +724,10 @@
           <label>Internal reference<input name="internalReference" type="number" required /></label>
           <label>Authorization (optional)<input name="authorization" /></label>
           <label>Amount (optional)<input name="amount" type="number" step="0.01" /></label>
-          <label>Currency<input name="currency" value="CLP" /></label>
+          <label
+            ><span>Currency <span class="muted">· ISO 4217 code, e.g. COP, CLP, USD</span></span
+            ><input name="currency" value="CLP"
+          /></label>
           <button class="danger">Refund</button>
         </form>
         <pre></pre>
