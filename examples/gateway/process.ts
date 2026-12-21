@@ -2,7 +2,7 @@
  * Direct payment with the card data, without redirecting the user (requires PCI DSS compliance).
  * To pay with a token send instrument: { token: { token } } instead of the card, see process-token.ts.
  */
-import { PlacetoPayServiceError } from 'sdk-placetopay-node';
+import { PlacetoPayServiceError } from '@placetopay/sdk-placetopay-node';
 import { USER_AGENT, gateway, reference } from '../bootstrap.ts';
 
 const payment = reference();

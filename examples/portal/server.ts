@@ -15,7 +15,7 @@ import {
   type JsonObject,
   type PlacetoPay,
   type RedirectRequestInit,
-} from 'sdk-placetopay-node';
+} from '@placetopay/sdk-placetopay-node';
 import { USER_AGENT, gateway, placetopay, reference } from '../bootstrap.ts';
 
 const PORT = Number(process.env.PORT ?? 8090);

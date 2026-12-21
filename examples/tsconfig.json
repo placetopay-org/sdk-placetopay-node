@@ -5,7 +5,7 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "paths": {
-      "sdk-placetopay-node": ["../src/index.ts"]
+      "@placetopay/sdk-placetopay-node": ["../src/index.ts"]
     }
   },
   "include": ["."]

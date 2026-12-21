@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_call:
 
 jobs:
   test:
@@ -47,5 +48,5 @@ jobs:
 
       - name: Load the package with import and require
         run: |
-          node --input-type=module -e "import { PlacetoPay, Gateway } from 'sdk-placetopay-node'; if (!PlacetoPay || !Gateway) process.exit(1)"
-          node --input-type=commonjs -e "const { PlacetoPay, Gateway } = require('sdk-placetopay-node'); if (!PlacetoPay || !Gateway) process.exit(1)"
+          node --input-type=module -e "import { PlacetoPay, Gateway } from '@placetopay/sdk-placetopay-node'; if (!PlacetoPay || !Gateway) process.exit(1)"
+          node --input-type=commonjs -e "const { PlacetoPay, Gateway } = require('@placetopay/sdk-placetopay-node'); if (!PlacetoPay || !Gateway) process.exit(1)"

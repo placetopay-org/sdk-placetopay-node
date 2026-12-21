@@ -1,7 +1,7 @@
 /**
  * Creates the session from the JSON of another system, the amounts that come as text are converted by fromJSON().
  */
-import { RedirectRequest } from 'sdk-placetopay-node';
+import { RedirectRequest } from '@placetopay/sdk-placetopay-node';
 import { hoursFromNow, placetopay } from '../bootstrap.ts';
 
 const json = `{

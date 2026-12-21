@@ -10,14 +10,14 @@ To see more comprehensive examples of how it works refer to the [examples](examp
 Requires Node.js 24 or higher.
 
 ```sh
-npm install sdk-placetopay-node
+npm install @placetopay/sdk-placetopay-node
 ```
 
 It works with ES modules and CommonJS:
 
 ```ts
-import { PlacetoPay, Gateway } from 'sdk-placetopay-node';
-// const { PlacetoPay, Gateway } = require('sdk-placetopay-node');
+import { PlacetoPay, Gateway } from '@placetopay/sdk-placetopay-node';
+// const { PlacetoPay, Gateway } = require('@placetopay/sdk-placetopay-node');
 ```
 
 ## Usage

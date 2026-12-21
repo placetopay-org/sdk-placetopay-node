@@ -1,8 +1,16 @@
 {
-  "name": "sdk-placetopay-node",
-  "version": "0.1.0",
+  "name": "@placetopay/sdk-placetopay-node",
+  "version": "1.0.0",
   "description": "PlacetoPay SDK for Node.js, Checkout (redirection) and Gateway (direct payments) APIs",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/placetopay-org/sdk-placetopay-node.git"
+  },
+  "homepage": "https://github.com/placetopay-org/sdk-placetopay-node#readme",
+  "bugs": {
+    "url": "https://github.com/placetopay-org/sdk-placetopay-node/issues"
+  },
   "type": "module",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
@@ -36,7 +44,9 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "prepublishOnly": "npm run check && npm run build",
+    "release": "release-it"
   },
   "keywords": [
     "placetopay",
@@ -46,14 +56,20 @@
   ],
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@release-it/keep-a-changelog": "^7.1.0",
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.15.0",
     "prettier": "^3.10.1",
+    "release-it": "^20.2.1",
     "typescript": "~5.9",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
