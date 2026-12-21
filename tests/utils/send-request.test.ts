@@ -53,6 +53,39 @@ describe('sendRequest', () => {
     expect(messages).toEqual(['(PLACETOPAY_SDK) REQUEST', '(PLACETOPAY_SDK) BAD_RESPONSE']);
   });
 
+  it('logs the response with its tokens masked', async () => {
+    const token = 'faketoken12f233bd8f5d42138d681bf07ea8295429df07a4af287703e30c891';
+    const fetch: typeof globalThis.fetch = () =>
+      Promise.resolve(new Response(JSON.stringify({ status: { status: 'OK' }, instrument: { token: { token } } })));
+    const records: [string, JsonObject | undefined][] = [];
+    const logger: Logger = {
+      debug: (message, context) => void records.push([message, context]),
+      warn: (message, context) => void records.push([message, context]),
+    };
+
+    const response = await sendRequest(settingsWith(fetch, { logger }), ENDPOINT, {});
+
+    expect(response.instrument.token.token).toBe(token);
+    expect(JSON.stringify(records)).not.toContain(token);
+    expect(records[1]).toEqual([
+      '(PLACETOPAY_SDK) RESPONSE',
+      { result: { status: { status: 'OK' }, instrument: { token: { token: '****c891' } } } },
+    ]);
+  });
+
+  it('only describes the responses that are not JSON on the log', async () => {
+    const fetch: typeof globalThis.fetch = () =>
+      Promise.resolve(new Response('<html>Bad gateway</html>', { status: 502 }));
+    const records: [string, JsonObject | undefined][] = [];
+    const logger: Logger = {
+      debug: (message, context) => void records.push([message, context]),
+      warn: (message, context) => void records.push([message, context]),
+    };
+
+    await expect(sendRequest(settingsWith(fetch, { logger }), ENDPOINT, {})).rejects.toThrow(PlacetoPayServiceError);
+    expect(records[1]).toEqual(['(PLACETOPAY_SDK) BAD_RESPONSE', { status: 502, result: '[not JSON, length: 24]' }]);
+  });
+
   it('rejects with a service error when the service can not be reached', async () => {
     const cause = new TypeError('fetch failed');
     const fetch: typeof globalThis.fetch = () => Promise.reject(cause);

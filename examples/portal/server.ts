@@ -21,6 +21,11 @@ import { USER_AGENT, gateway, placetopay, reference } from '../bootstrap.ts';
 const PORT = Number(process.env.PORT ?? 8090);
 const PORTAL_URL = `http://127.0.0.1:${PORT}`;
 
+// Only this page may use the portal: the hosts and origins it is served on
+const HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
+const ORIGINS = new Set([...HOSTS].map((host) => `http://${host}`));
+const MAX_BODY = 1_000_000;
+
 // requestId of each session created, by the key of its returnUrl. In memory, so it is lost when the server restarts
 const sessions = new Map<string, number>();
 
@@ -359,8 +364,33 @@ function describeCause(cause: unknown): string | undefined {
 
 async function readBody(req: IncomingMessage): Promise<Body> {
   let raw = '';
-  for await (const chunk of req) raw += String(chunk);
-  return raw ? (JSON.parse(raw) as Body) : {};
+  for await (const chunk of req) {
+    raw += String(chunk);
+    if (raw.length > MAX_BODY) throw new PlacetoPayError('The request is too large');
+  }
+
+  try {
+    return raw ? (JSON.parse(raw) as Body) : {};
+  } catch {
+    throw new PlacetoPayError('The request is not valid JSON');
+  }
+}
+
+/**
+ * The portal uses the credentials of the .env, so it rejects what does not come from its own page:
+ * - Host: another domain that resolves to 127.0.0.1 (DNS rebinding) could read the responses.
+ * - Origin: any page open on the browser could send a POST to the portal.
+ * - Content-Type: application/json makes the browser ask first (preflight) on cross-origin requests, which the
+ *   portal never allows.
+ */
+function rejection(req: IncomingMessage): string | undefined {
+  if (!HOSTS.has(req.headers.host ?? '')) return 'Unknown host, open the portal on ' + PORTAL_URL;
+  if (req.headers.origin !== undefined && !ORIGINS.has(req.headers.origin)) return 'Origin not allowed';
+  if (req.method === 'POST' && !req.headers['content-type']?.startsWith('application/json')) {
+    return 'The requests must be application/json';
+  }
+
+  return undefined;
 }
 
 function send(res: ServerResponse, status: number, payload: unknown): void {
@@ -370,6 +400,12 @@ function send(res: ServerResponse, status: number, payload: unknown): void {
 
 const server = createServer((req, res) => {
   void (async () => {
+    const rejected = rejection(req);
+    if (rejected) {
+      send(res, 403, { error: 'Forbidden', message: rejected });
+      return;
+    }
+
     const path = new URL(req.url ?? '/', 'http://localhost').pathname;
 
     if (req.method === 'GET' && path.startsWith('/return/')) {
@@ -380,7 +416,12 @@ const server = createServer((req, res) => {
     }
 
     if (req.method === 'GET' && path === '/') {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      // No other page may frame the portal to make the user click on it
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'X-Frame-Options': 'DENY',
+        'Content-Security-Policy': "frame-ancestors 'none'",
+      });
       res.end(await readFile(new URL('index.html', import.meta.url)));
       return;
     }

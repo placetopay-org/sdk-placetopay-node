@@ -23,6 +23,6 @@
     "before:init": [
       "sh -c 'if [ \"$CI\" = \"true\" ]; then echo \"Verified by the CI workflow; skipping local checks.\"; else npm run check; fi'"
     ],
-    "after:bump": ["npm run build", "npx --yes publint"]
+    "after:bump": ["npm run build", "npx --no-install publint"]
   }
 }

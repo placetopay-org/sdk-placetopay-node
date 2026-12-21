@@ -33,10 +33,13 @@ export async function sendRequest(
     statusCode = response.status;
     result = await response.text();
 
+    // The response goes to the logger masked, it can carry tokens of the instruments
+    const logged = { result: loggable(result) };
+
     if (response.ok) {
-      settings.logger.debug('RESPONSE', { result });
+      settings.logger.debug('RESPONSE', logged);
     } else {
-      settings.logger.warn('BAD_RESPONSE', { status: statusCode, result });
+      settings.logger.warn('BAD_RESPONSE', { status: statusCode, ...logged });
     }
   } catch (error) {
     settings.logger.warn('EXCEPTION_RESPONSE', {
@@ -60,4 +63,22 @@ export async function sendRequest(
   }
 
   return decoded;
+}
+
+/**
+ * The response as an object, so the logger masks its sensitive data. A response that is not JSON (an error page
+ * of a proxy) is only described, its content can not be masked.
+ */
+function loggable(result: string): unknown {
+  try {
+    const decoded: unknown = JSON.parse(result);
+
+    if (typeof decoded === 'object' && decoded !== null) {
+      return decoded;
+    }
+  } catch {
+    // Described below
+  }
+
+  return `[not JSON, length: ${Buffer.byteLength(result)}]`;
 }

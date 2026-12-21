@@ -56,14 +56,15 @@
   ],
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@release-it/keep-a-changelog": "^7.1.0",
+    "@release-it/keep-a-changelog": "^8.0.1",
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.15.0",
     "prettier": "^3.10.1",
-    "release-it": "^20.2.1",
+    "publint": "^0.3.25",
+    "release-it": "^21.3.0",
     "typescript": "~5.9",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"

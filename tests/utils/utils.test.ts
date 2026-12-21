@@ -80,7 +80,7 @@ describe('RedactingLogger', () => {
     }).not.toThrow();
   });
 
-  it('masks the sensitive instrument data without modifying the context', () => {
+  it('masks the sensitive data without modifying the context', () => {
     const { records, logger } = recorder();
     const context = {
       instrument: {
@@ -98,7 +98,7 @@ describe('RedactingLogger', () => {
     expect(records[0][2]).toEqual({
       instrument: {
         card: { number: '****0081', expiration: '12/29', cvv: '***' },
-        token: { token: 'a_token', cvv: '***' },
+        token: { token: '****oken', cvv: '***' },
         otp: '***',
         pin: '***',
         password: '***',
@@ -113,5 +113,27 @@ describe('RedactingLogger', () => {
 
     expect(cleaned.request.dispersions[0].instrument.card.number).toBe('****0081');
     expect(redact('not an object')).toEqual({});
+  });
+
+  it('masks the tokens of the responses', () => {
+    const cleaned = redact({
+      result: {
+        data: { token: 'faketoken12f233bd8f5d421', subtoken: 'fakesubtoken00005', lastDigits: '1111' },
+        subscription: {
+          instrument: [
+            { keyword: 'token', value: 'faketoken12f233bd8f5d421' },
+            { keyword: 'subtoken', value: 'fakesubtoken00005' },
+            { keyword: 'franchise', value: 'visa' },
+          ],
+        },
+      },
+    });
+
+    expect(cleaned.result.data).toEqual({ token: '****d421', subtoken: '****0005', lastDigits: '1111' });
+    expect(cleaned.result.subscription.instrument).toEqual([
+      { keyword: 'token', value: '****d421' },
+      { keyword: 'subtoken', value: '****0005' },
+      { keyword: 'franchise', value: 'visa' },
+    ]);
   });
 });

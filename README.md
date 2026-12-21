@@ -206,8 +206,8 @@ await placetopay.collect({
 `Gateway` charges a card or a token without redirecting the user. It takes the same options, with the `baseUrl` of the
 Gateway API (not Checkout) and the credentials of a site enabled for it. Its requests are always digested with sha256.
 
-Sending the card data requires the merchant to be PCI DSS compliant. The card number, cvv, pin, otp and password are
-masked on the logs.
+Sending the card data requires the merchant to be PCI DSS compliant. The cvv, pin, otp and password are masked on the
+logs, on the requests and on the responses; the card number and the tokens keep only their last 4 characters.
 
 ```ts
 const gateway = new Gateway({

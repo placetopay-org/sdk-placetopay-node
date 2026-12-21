@@ -8,10 +8,14 @@ export interface Logger {
   warn(message: string, context?: JsonObject): void;
 }
 
-const MASKED_PATHS = [['card', 'cvv'], ['token', 'cvv'], ['pin'], ['otp'], ['password']];
+// Values replaced completely
+const SECRET_KEYS = new Set(['cvv', 'pin', 'otp', 'password']);
+
+// Values that only keep their last 4 characters, enough to tell them apart: the tokens charge as the card does
+const PARTIAL_KEYS = new Set(['token', 'subtoken']);
 
 /**
- * Prefixes the messages and masks the sensitive instrument data (card number, cvv, pin, otp and password)
+ * Prefixes the messages and masks the sensitive data (card number, tokens, cvv, pin, otp and password)
  * before passing them to the logger given. Without a logger it does nothing.
  */
 export class RedactingLogger {
@@ -31,43 +35,50 @@ export class RedactingLogger {
 }
 
 /**
- * Masked copy of the context, the instruments are masked wherever they are. The context given is never modified.
+ * Masked copy of the context, wherever the sensitive data is: requests, responses and the instruments stored as
+ * { keyword, value } pairs. The context given is never modified.
  */
 export function redact(context: unknown): JsonObject {
-  if (!isPlainObject(context)) {
-    return {};
-  }
-
-  return Object.fromEntries(
-    Object.entries(context).map(([key, value]) => {
-      if (isPlainObject(value)) {
-        return [key, key === 'instrument' ? maskInstrument(value) : redact(value)];
-      }
-
-      return [key, Array.isArray(value) ? value.map((item) => (isPlainObject(item) ? redact(item) : item)) : value];
-    }),
-  );
+  return isPlainObject(context) ? (redactValue(context) as JsonObject) : {};
 }
 
-function maskInstrument(instrument: JsonObject): JsonObject {
-  const masked: JsonObject = structuredClone(instrument);
-
-  if (masked.card?.number !== undefined && masked.card?.number !== null) {
-    masked.card.number = `****${String(masked.card.number).slice(-4)}`;
+function redactValue(value: unknown, key = '', parent = ''): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => redactValue(item, key, parent));
   }
 
-  for (const path of MASKED_PATHS) {
-    const last = path[path.length - 1];
-    let target: unknown = masked;
+  if (isPlainObject(value)) {
+    const masked = Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [name, redactValue(item, name, key)]),
+    );
 
-    for (const segment of path.slice(0, -1)) {
-      target = isPlainObject(target) ? target[segment] : undefined;
+    // { keyword: 'token', value: '...' }, as the subscriptions return the instrument stored
+    if (typeof masked.keyword === 'string' && 'value' in masked) {
+      masked.value = maskValue(masked.keyword, masked.value);
     }
 
-    if (isPlainObject(target) && last in target) {
-      target[last] = '***';
-    }
+    return masked;
   }
 
-  return masked;
+  if (key === 'number' && parent === 'card') {
+    return maskPartial(value);
+  }
+
+  return maskValue(key, value);
+}
+
+function maskValue(key: string, value: unknown): unknown {
+  if (value === undefined || value === null || typeof value === 'object') {
+    return value;
+  }
+
+  if (SECRET_KEYS.has(key)) {
+    return '***';
+  }
+
+  return PARTIAL_KEYS.has(key) ? maskPartial(value) : value;
+}
+
+function maskPartial(value: unknown): unknown {
+  return typeof value === 'string' || typeof value === 'number' ? `****${String(value).slice(-4)}` : value;
 }
