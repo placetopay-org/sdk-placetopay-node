@@ -3,6 +3,13 @@
 Connect with the PlacetoPay Checkout service (payments with redirection) and the Gateway API (direct payments) from
 Node.js, with TypeScript types included.
 
+Which one to use:
+
+- [PlacetoPay](#placetopay-hosted-payment-gateway): when you want to use the PlacetoPay payment gateway. The user is
+  redirected to it to pay and comes back to your site.
+- [Gateway](#gateway-direct-payments): when you want to make the payments by API, from your own application, without
+  redirecting the user.
+
 To see more comprehensive examples of how it works refer to the [examples](examples).
 
 ## Installation
@@ -20,7 +27,12 @@ import { PlacetoPay, Gateway } from '@placetopay/sdk-placetopay-node';
 // const { PlacetoPay, Gateway } = require('@placetopay/sdk-placetopay-node');
 ```
 
-## Usage
+## PlacetoPay: hosted payment gateway
+
+Use `PlacetoPay` when you want to use the PlacetoPay payment gateway: you create a session with the payment, redirect
+the user to its `processUrl` and the user pays there, with any of the payment methods enabled for your site. When the
+payment finishes the user comes back to your `returnUrl`. The payment data is entered on the gateway, never on your
+site.
 
 Create a client with the configuration required for that instance.
 
@@ -41,27 +53,6 @@ rejects sha1 there.
 Every operation returns a Promise. The requests take plain objects, as in the examples below, or the instances of the
 request classes (`new RedirectRequest({...})`, `RedirectRequest.fromJSON(data)`). The responses expose their data as
 properties and can be turned back into JSON with `toJSON()` (or `JSON.stringify()`).
-
-### Errors
-
-- `PlacetoPayError` (`code` `ERR_PLACETOPAY`): the request is not valid, for example a payment without the required
-  data. Nothing was sent.
-- `PlacetoPayServiceError` (`code` `ERR_PLACETOPAY_SERVICE`): the service could not be reached, took longer than the
-  `timeout` or answered something unexpected. `statusCode` has the HTTP status, when there is one, and `cause` the
-  original error.
-
-A response with a `FAILED` or `REJECTED` status is not an error, check it with `isSuccessful()`, `isApproved()` or
-`isRejected()`.
-
-```ts
-try {
-  const response = await placetopay.query(requestId);
-} catch (error) {
-  if (error instanceof PlacetoPayServiceError) {
-    // Try again later
-  }
-}
-```
 
 ### Creating a new Payment Request to obtain a Session Payment URL
 
@@ -203,8 +194,11 @@ await placetopay.collect({
 
 ## Gateway: direct payments
 
-`Gateway` charges a card or a token without redirecting the user. It takes the same options, with the `baseUrl` of the
-Gateway API (not Checkout) and the credentials of a site enabled for it. Its requests are always digested with sha256.
+Use `Gateway` when you want to make the payments by API: your application collects the payment data (a card or a
+token) and sends it, and the response has the result, without redirecting the user to the payment gateway.
+
+`Gateway` takes the same options as `PlacetoPay`, with the `baseUrl` of the Gateway API (not Checkout) and the
+credentials of a site enabled for it. Its requests are always digested with sha256.
 
 Sending the card data requires the merchant to be PCI DSS compliant. The cvv, pin, otp and password are masked on the
 logs, on the requests and on the responses; the card number and the tokens keep only their last 4 characters.
@@ -332,6 +326,29 @@ await gateway.cancel(internalReference);
 Every action can also be sent with
 `gateway.transaction({ internalReference, action: GatewayAction.REFUND, amount, authorization })`.
 
+## Errors
+
+The same for `PlacetoPay` and `Gateway`.
+
+- `PlacetoPayError` (`code` `ERR_PLACETOPAY`): the request is not valid, for example a payment without the required
+  data. Nothing was sent.
+- `PlacetoPayServiceError` (`code` `ERR_PLACETOPAY_SERVICE`): the service could not be reached, took longer than the
+  `timeout` or answered something unexpected. `statusCode` has the HTTP status, when there is one, and `cause` the
+  original error.
+
+A response with a `FAILED` or `REJECTED` status is not an error, check it with `isSuccessful()`, `isApproved()` or
+`isRejected()`.
+
+```ts
+try {
+  const response = await placetopay.query(requestId);
+} catch (error) {
+  if (error instanceof PlacetoPayServiceError) {
+    // Try again later
+  }
+}
+```
+
 ## Advanced options
 
 - `fetch`: the `fetch` implementation, the global one by default. Pass your own to use a proxy or custom TLS options
@@ -372,24 +389,6 @@ node --env-file=.env examples/gateway/process.ts
   browser, with a menu for each one. Run
   `node --env-file=.env examples/portal/server.ts` and open `http://127.0.0.1:8090` (add `--use-system-ca` when the url
   is a local site whose certificate is on the system keychain, as Herd's `*.test`).
-
-## Differences with the PHP SDK
-
-This SDK follows the [PHP SDK](https://github.com/placetopay-org/sdk-placetopay-php) with the conventions of Node.js:
-
-| PHP                                              | Node.js                                                      |
-| ------------------------------------------------ | ------------------------------------------------------------ |
-| `$response->status()->message()`                 | `response.status.message`                                    |
-| `Person::fromArray($data)`, `toArray()`          | `Person.fromJSON(data)`, `toJSON()`                          |
-| `new Person(name: 'John')`                       | `new Person({ name: 'John' })`                               |
-| `null`                                           | `undefined`                                                  |
-| `StatusType::APPROVED` enum                      | `StatusType.APPROVED`, a constant object with its union type |
-| `PlacetoPayException`                            | `PlacetoPayError` (`code` `ERR_PLACETOPAY`)                  |
-| `PlacetoPayServiceException`                     | `PlacetoPayServiceError` (`code` `ERR_PLACETOPAY_SERVICE`)   |
-| `'timeout' => 15` seconds                        | `timeout: 15_000` milliseconds                               |
-| PSR-3 logger                                     | any object with `debug()` and `warn()`, such as `console`    |
-| `Message\Gateway\TransactionRequest`             | `GatewayTransactionRequest`                                  |
-| `$gateway->refund($ir, $amount, $authorization)` | `gateway.refund(ir, { amount, authorization })`              |
 
 ## Development
 
