@@ -1,0 +1,25 @@
+{
+  "status": {
+    "status": "OK",
+    "reason": "00",
+    "message": "The request has been processed successfully",
+    "date": "2021-09-21T09:26:11-05:00"
+  },
+  "provider": "CREDIBANCO",
+  "serviceCode": "CR_VS",
+  "cardType": "C",
+  "cardTypes": ["C", "R", "P"],
+  "displayInterest": "false",
+  "requireOtp": "false",
+  "requireCvv2": "true",
+  "threeDS": "optional",
+  "credits": [
+    {
+      "description": "Cuotas",
+      "code": "0",
+      "groupCode": "C",
+      "type": "00",
+      "installments": ["1", "2", "3", "6", "12"]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "requestId": 1796243725,
+  "status": {
+    "status": "APPROVED",
+    "reason": "00",
+    "message": "La petición ha sido aprobada exitosamente",
+    "date": "2021-09-14T22:18:36-05:00"
+  },
+  "request": {
+    "locale": "es_CO",
+    "payer": {
+      "document": "1040035000",
+      "documentType": "CC",
+      "name": "Nakia",
+      "surname": "Walker",
+      "email": "dnetix@yopmail.com",
+      "mobile": 3006108300
+    },
+    "payment": {
+      "reference": "800166551",
+      "description": "Pago en micrositio",
+      "amount": {
+        "currency": "COP",
+        "total": 3809000
+      },
+      "allowPartial": false,
+      "subscribe": false
+    },
+    "returnUrl": "https://checkout-test.placetopay.com/home",
+    "ipAddress": "181.58.38.54",
+    "userAgent": "PostmanRuntime/7.28.4",
+    "expiration": "2021-09-14T22:48:35-05:00"
+  },
+  "payment": [
+    {
+      "status": {
+        "status": "APPROVED",
+        "reason": "00",
+        "message": "Aprobada",
+        "date": "2021-09-14T22:18:35-05:00"
+      },
+      "internalReference": 1519104649,
+      "paymentMethod": "visa",
+      "paymentMethodName": "Visa",
+      "issuerName": "JPMORGAN CHASE BANK, N.A.",
+      "amount": {
+        "from": {
+          "currency": "COP",
+          "total": 3809000
+        },
+        "to": {
+          "currency": "COP",
+          "total": 3809000
+        },
+        "factor": 1
+      },
+      "authorization": "000000",
+      "reference": "800166551",
+      "receipt": 99975915,
+      "franchise": "CR_VS",
+      "refunded": false,
+      "processorFields": [
+        {
+          "keyword": "merchantCode",
+          "value": "011271442",
+          "displayOn": "none"
+        },
+        {
+          "keyword": "terminalNumber",
+          "value": "00057742",
+          "displayOn": "none"
+        },
+        {
+          "keyword": "bin",
+          "value": "411111",
+          "displayOn": "none"
+        },
+        {
+          "keyword": "expiration",
+          "value": "1123",
+          "displayOn": "none"
+        },
+        {
+          "keyword": "installments",
+          "value": 3,
+          "displayOn": "none"
+        },
+        {
+          "keyword": "lastDigits",
+          "value": "****1111",
+          "displayOn": "none"
+        }
+      ]
+    }
+  ],
+  "subscription": null
+}

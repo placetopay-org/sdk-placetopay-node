@@ -1,0 +1,116 @@
+{
+  "requestId": 1847725,
+  "status": {
+    "status": "APPROVED",
+    "reason": "00",
+    "message": "La petición ha sido aprobada exitosamente",
+    "date": "2021-09-15T18:39:43-05:00"
+  },
+  "request": {
+    "locale": "es_CO",
+    "payer": {
+      "documentType": "CC",
+      "document": "1040035000",
+      "name": "Terry",
+      "surname": "Pfeffer",
+      "email": "dnetix@yopmail.com",
+      "mobile": "3006108300"
+    },
+    "buyer": {
+      "documentType": "CC",
+      "document": "1040035000",
+      "name": "Terry",
+      "surname": "Pfeffer",
+      "email": "dnetix@yopmail.com",
+      "mobile": "3006108300"
+    },
+    "payment": {
+      "reference": "TEST_20210915_221645",
+      "description": "Facilis non perferendis nostrum harum asperiores quidem.",
+      "amount": {
+        "currency": "COP",
+        "total": "112000"
+      },
+      "allowPartial": false
+    },
+    "fields": {
+      "item": [
+        {
+          "keyword": "_processUrl_",
+          "value": "https://checkout-test.placetopay.com/session/1847725/7590b48c895fa6a7eca1d8ab5a1bf7f5",
+          "displayOn": "none"
+        }
+      ]
+    },
+    "expiration": "2021-09-16T22:16:45+00:00",
+    "returnUrl": "http://dnetix.test/p2p/client",
+    "ipAddress": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.63 Safari/537.36"
+  },
+  "payment": {
+    "transaction": [
+      {
+        "status": {
+          "status": "APPROVED",
+          "reason": "00",
+          "message": "Aprobada",
+          "date": "2021-09-15T17:17:25-05:00"
+        },
+        "internalReference": 1519172591,
+        "paymentMethod": "visa",
+        "paymentMethodName": "Visa",
+        "issuerName": "JPMORGAN CHASE BANK, N.A.",
+        "amount": {
+          "from": {
+            "currency": "COP",
+            "total": "112000"
+          },
+          "to": {
+            "currency": "COP",
+            "total": "112000"
+          },
+          "factor": 1
+        },
+        "authorization": "000000",
+        "reference": "TEST_20210915_221645",
+        "receipt": "99944245",
+        "franchise": "CR_VS",
+        "processorFields": {
+          "item": [
+            {
+              "keyword": "merchantCode",
+              "value": "011271442",
+              "displayOn": "none"
+            },
+            {
+              "keyword": "terminalNumber",
+              "value": "00057742",
+              "displayOn": "none"
+            },
+            {
+              "keyword": "bin",
+              "value": "411111",
+              "displayOn": "none"
+            },
+            {
+              "keyword": "expiration",
+              "value": "1122",
+              "displayOn": "none"
+            },
+            {
+              "keyword": "installments",
+              "value": "2",
+              "displayOn": "none"
+            },
+            {
+              "keyword": "lastDigits",
+              "value": "****1111",
+              "displayOn": "none"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "subscription": null
+}
