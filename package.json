@@ -1,6 +1,6 @@
 {
   "name": "@placetopay/sdk-placetopay-node",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "PlacetoPay SDK for Node.js, Checkout (redirection) and Gateway (direct payments) APIs",
   "license": "MIT",
   "repository": {
