@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Changed
+
+- Add an option to the publish workflow to release without changelog validation.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added

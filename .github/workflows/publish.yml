@@ -15,6 +15,11 @@ on:
           - prepatch
           - preminor
           - premajor
+      skip-changelog:
+        description: 'Publish without validating or updating CHANGELOG.md'
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -61,6 +66,18 @@ jobs:
           git config --global user.email "${ACTOR}@users.noreply.github.com"
           git config --global user.name "${ACTOR}"
 
+      # The changelog plugin aborts when `Unreleased` is empty and has no flag to
+      # turn it off. The copy lives outside the repo to keep the tree clean.
+      - name: Release configuration
+        env:
+          SKIP_CHANGELOG: ${{ inputs.skip-changelog }}
+        run: |
+          if [ "$SKIP_CHANGELOG" = "true" ]; then
+            jq 'del(.plugins)' .release-it.json > "$RUNNER_TEMP/release-it.json"
+          else
+            cp .release-it.json "$RUNNER_TEMP/release-it.json"
+          fi
+
       # `.release-it.json` sets `npm.skipChecks: true`: a granular npm token can
       # publish but gets E401 on `/-/whoami`, which would abort the release.
       # release-it publishes before it commits, tags and pushes, so a failed
@@ -71,7 +88,7 @@ jobs:
       # for this package on npmjs.com.
       - name: Release (pre-release)
         if: startsWith(inputs.release-type, 'pre')
-        run: npx --no-install release-it "$RELEASE_TYPE" --preRelease=beta --npm.tag=beta --ci
+        run: npx --no-install release-it "$RELEASE_TYPE" --preRelease=beta --npm.tag=beta --ci --config "$RUNNER_TEMP/release-it.json"
         env:
           RELEASE_TYPE: ${{ inputs.release-type }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -79,7 +96,7 @@ jobs:
 
       - name: Release (stable)
         if: ${{ !startsWith(inputs.release-type, 'pre') }}
-        run: npx --no-install release-it "$RELEASE_TYPE" --ci
+        run: npx --no-install release-it "$RELEASE_TYPE" --ci --config "$RUNNER_TEMP/release-it.json"
         env:
           RELEASE_TYPE: ${{ inputs.release-type }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
